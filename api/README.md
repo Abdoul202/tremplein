@@ -96,6 +96,8 @@ Signed CV uploads use HMAC-SHA256 over `key:expires:contentType` with a 15-minut
 4. Seed once from a machine with Atlas access: `cd api && npm run seed`.
 5. Point the mobile app at it: `flutter run --dart-define=API_URL=https://<project>.vercel.app/api/v1`.
 
+Platform caveat: Vercel serverless functions cap request bodies around 4.5 MB, slightly below the API's 5 MB CV limit — uploads between those sizes are rejected by the platform itself. Option B has no such cap.
+
 ### Option B — Docker Compose (VPS)
 
 From the repository root:
