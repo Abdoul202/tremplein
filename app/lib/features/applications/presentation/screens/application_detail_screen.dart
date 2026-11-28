@@ -10,6 +10,7 @@ import '../../../recruiter/presentation/validation/interview_form_validators.dar
 import '../../domain/entities/application.dart';
 import '../../domain/entities/interview.dart';
 import '../bloc/application_detail_bloc.dart';
+import '../widgets/application_status_chip.dart';
 
 class ApplicationDetailScreen extends StatefulWidget {
   const ApplicationDetailScreen({required this.applicationId, super.key});
@@ -120,7 +121,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            StatusChip(label: application.status.label),
+            ApplicationStatusChip(status: application.status),
             if (application.companyName.isNotEmpty)
               Chip(label: Text(application.companyName)),
             if (application.studentFullName.isNotEmpty)

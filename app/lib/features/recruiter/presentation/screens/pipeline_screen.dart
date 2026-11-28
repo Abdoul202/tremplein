@@ -7,6 +7,7 @@ import '../../../applications/domain/entities/application.dart';
 import '../../../applications/presentation/widgets/application_status_filter.dart';
 import '../bloc/pipeline_board_bloc.dart';
 import '../bloc/pipeline_bloc.dart';
+import '../../../applications/presentation/widgets/application_status_chip.dart';
 
 enum _PipelineView { list, board }
 
@@ -185,7 +186,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
               ? 'Étudiant ${application.studentFullName}'
               : 'Étudiant ${application.studentId.substring(0, 8)}',
         ),
-        trailing: StatusChip(label: application.status.label),
+        trailing: ApplicationStatusChip(status: application.status),
         onTap: () => context.go('/applications/${application.id}'),
       ),
     );

@@ -6,6 +6,7 @@ import '../../../../core/ui/state_widgets.dart';
 import '../../domain/entities/application.dart';
 import '../bloc/application_list_bloc.dart';
 import '../widgets/application_status_filter.dart';
+import '../widgets/application_status_chip.dart';
 
 class ApplicationListScreen extends StatefulWidget {
   const ApplicationListScreen({super.key});
@@ -135,7 +136,7 @@ class _ApplicationListScreenState extends State<ApplicationListScreen> {
               ? application.companyName
               : 'Entreprise ${application.companyId.substring(0, 8)}',
         ),
-        trailing: StatusChip(label: application.status.label),
+        trailing: ApplicationStatusChip(status: application.status),
         onTap: () => context.go('/applications/${application.id}'),
       ),
     );
