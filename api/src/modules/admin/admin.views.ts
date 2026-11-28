@@ -45,7 +45,7 @@ function nav(userName: string, active: string, csrf: string): string {
 
   return `
     <header>
-      <strong>InternTrack Admin</strong>
+      <strong>Tremplin Admin</strong>
       ${links
         .map(
           ([href, label]) =>
@@ -80,7 +80,7 @@ export function page(options: PageOptions): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(options.title)} — InternTrack Admin</title>
+  <title>${esc(options.title)} — Tremplin Admin</title>
   <style>${STYLES}</style>
 </head>
 <body>
@@ -99,7 +99,7 @@ export function loginPage(csrf: string, error?: string): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connexion — InternTrack Admin</title>
+  <title>Connexion — Tremplin Admin</title>
   <style>${STYLES}</style>
 </head>
 <body>
@@ -320,7 +320,7 @@ export function dashboardPage(
 export function errorPage(message: string): string {
   return `<!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>Erreur — InternTrack Admin</title><style>${STYLES}</style></head>
+<head><meta charset="utf-8"><title>Erreur — Tremplin Admin</title><style>${STYLES}</style></head>
 <body><main><div class="card"><h1>Action refusée</h1><p>${esc(message)}</p>
 <p><a class="btn" href="/admin">Retour au tableau de bord</a></p></div></main></body>
 </html>`;

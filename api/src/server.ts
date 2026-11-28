@@ -6,7 +6,7 @@ async function main(): Promise<void> {
   await mongoose.connect(env.mongodbUri);
   const app = createApp();
   app.listen(env.port, () => {
-    console.log(`InternTrack API listening on port ${env.port}`);
+    console.log(`Tremplin API listening on port ${env.port}`);
   });
 }
 

@@ -71,12 +71,12 @@ async function main(): Promise<void> {
   ).exec();
 
   const company = await CompanyModel.findOneAndUpdate(
-    { name: 'InternTrack Demo' },
+    { name: 'Tremplin Demo' },
     {
       $setOnInsert: {
-        name: 'InternTrack Demo',
+        name: 'Tremplin Demo',
         city: 'Paris',
-        description: 'Demo company for the InternTrack feature-complete API',
+        description: 'Demo company for the Tremplin feature-complete API',
         recruiterIds: [],
         createdBy: coordinator?._id,
       },

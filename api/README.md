@@ -1,8 +1,8 @@
-# InternTrack API
+# Tremplin API
 
 ## Pitch
 
-InternTrack centralises internship and job offers, applications and interviews for students, recruiters and a school coordinator. This repository contains the M4 API: authentication, companies, offers, applications with signed PDF CV uploads, interviews, coordinator placement statistics, role and object authorization, validation, pagination, integration tests and production deployment configuration.
+Tremplin centralises internship and job offers, applications and interviews for students, recruiters and a school coordinator. This repository contains the M4 API: authentication, companies, offers, applications with signed PDF CV uploads, interviews, coordinator placement statistics, role and object authorization, validation, pagination, integration tests and production deployment configuration.
 
 ## Stack
 
@@ -99,5 +99,5 @@ Created by `npm run seed`: one company, 8 offers, 6 applications and 2 interview
 | Email | Role |
 | --- | --- |
 | `student@interntrack.test` | student |
-| `recruiter@interntrack.test` | recruiter (linked to InternTrack Demo) |
+| `recruiter@interntrack.test` | recruiter (linked to Tremplin Demo) |
 | `coordinator@interntrack.test` | coordinator |
