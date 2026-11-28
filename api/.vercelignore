@@ -1,7 +1,7 @@
 # The serverless function is compiled by @vercel/node from api/api/index.ts;
 # the tsc output and local artifacts must not be published as static files.
-dist
-uploads
-.cache
-.npm-cache
-coverage
+/dist
+/uploads
+/.cache
+/.npm-cache
+/coverage

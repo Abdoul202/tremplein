@@ -27,9 +27,10 @@ T15 — Tremplin — internships and job offers (voir `project_book.pdf`).
 
 ## Liens
 
-- API déployée : à renseigner après le déploiement (HTTPS).
-- Release APK : à attacher à la release `v1.0.0`.
-- Vidéo de démonstration : à ajouter dans `docs/`.
+- API déployée (HTTPS, Vercel + Atlas) : **https://tremplein-one.vercel.app**
+- Console coordinateur : https://tremplein-one.vercel.app/admin (`coordinator@interntrack.test` / `Demo1234!`)
+- Release APK : à attacher à la release `v1.0.0` sur GitHub.
+- Vidéo de démonstration : `docs/demo.mp4`.
 
 ## Démarrage local
 

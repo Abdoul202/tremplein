@@ -7,3 +7,5 @@ dist/
 *.log
 coverage/
 /uploads/
+.vercel
+.env*
