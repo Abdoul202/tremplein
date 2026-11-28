@@ -204,7 +204,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
                       ),
                     );
                   },
-            child: Text(status.label),
+            child: Text(status.actionLabel),
           ),
       ],
     );
@@ -365,11 +365,47 @@ class _InterviewProposeForm extends StatefulWidget {
 class _InterviewProposeFormState extends State<_InterviewProposeForm> {
   final _formKey = GlobalKey<FormState>();
   final _scheduledAtController = TextEditingController(
-    text: DateTime.now().add(const Duration(days: 1)).toIso8601String(),
+    text: DateTime.now()
+        .add(const Duration(days: 1))
+        .toIso8601String()
+        .substring(0, 16),
   );
   final _locationController = TextEditingController();
   final _noteController = TextEditingController();
   InterviewMode _mode = InterviewMode.remote;
+
+  Future<void> _pickDateTime() async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (date == null || !mounted) {
+      return;
+    }
+    final time = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 10, minute: 0),
+    );
+    if (time == null || !mounted) {
+      return;
+    }
+    final value = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
+    setState(
+      () => _scheduledAtController.text = value.toIso8601String().substring(
+        0,
+        16,
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -419,9 +455,16 @@ class _InterviewProposeFormState extends State<_InterviewProposeForm> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _scheduledAtController,
-                decoration: const InputDecoration(
-                  labelText: 'Date ISO',
-                  border: OutlineInputBorder(),
+                readOnly: true,
+                onTap: _pickDateTime,
+                decoration: InputDecoration(
+                  labelText: 'Date et heure',
+                  border: const OutlineInputBorder(),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.event_outlined),
+                    tooltip: 'Choisir la date et l’heure',
+                    onPressed: _pickDateTime,
+                  ),
                 ),
                 validator: InterviewFormValidators.scheduledAt,
               ),

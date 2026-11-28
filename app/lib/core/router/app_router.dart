@@ -211,32 +211,58 @@ class _AppShell extends StatelessWidget {
   final Widget child;
   final String location;
 
+  static bool _screenHasOwnBar(String location) {
+    return RegExp(r'^/offers/[^/]+$').hasMatch(location) ||
+        location.startsWith('/recruiter/offers');
+  }
+
+  String _titleFor(String location) {
+    if (location.startsWith('/applications/apply')) {
+      return 'Postuler';
+    }
+    if (location.startsWith('/applications')) {
+      return 'Candidatures';
+    }
+    if (location.startsWith('/recruiter')) {
+      return 'Pipeline';
+    }
+    if (location.startsWith('/coordinator')) {
+      return 'Placements';
+    }
+    if (location.startsWith('/offers')) {
+      return 'Offres';
+    }
+    return AppTheme.appTitle;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppTheme.appTitle),
-        actions: [
-          BlocBuilder<AuthBloc, AuthState>(
-            builder: (context, state) {
-              final user = state.user;
-              if (user == null) {
-                return const SizedBox.shrink();
-              }
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Center(child: Text(user.fullName)),
-              );
-            },
-          ),
-          IconButton(
-            tooltip: 'Se déconnecter',
-            icon: const Icon(Icons.logout),
-            onPressed: () =>
-                context.read<AuthBloc>().add(const AuthLogoutRequested()),
-          ),
-        ],
-      ),
+      appBar: _screenHasOwnBar(location)
+          ? null
+          : AppBar(
+              title: Text(_titleFor(location)),
+              actions: [
+                BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, state) {
+                    final user = state.user;
+                    if (user == null) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Center(child: Text(user.fullName)),
+                    );
+                  },
+                ),
+                IconButton(
+                  tooltip: 'Se déconnecter',
+                  icon: const Icon(Icons.logout),
+                  onPressed: () =>
+                      context.read<AuthBloc>().add(const AuthLogoutRequested()),
+                ),
+              ],
+            ),
       body: child,
       bottomNavigationBar: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {

@@ -105,6 +105,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
                 TextFormField(
                   controller: _cvUrlController,
                   keyboardType: TextInputType.url,
+                  enabled: !upload.hasCompletedUpload,
                   decoration: InputDecoration(
                     labelText: upload.hasCompletedUpload
                         ? 'Lien du CV (non utilisé)'
@@ -112,6 +113,9 @@ class _ApplyScreenState extends State<ApplyScreen> {
                     hintText: 'https://…',
                     prefixIcon: const Icon(Icons.link),
                     border: const OutlineInputBorder(),
+                    helperText: upload.hasCompletedUpload
+                        ? 'Un CV PDF a été téléversé — le lien est ignoré.'
+                        : null,
                   ),
                   validator: (value) {
                     if (upload.hasCompletedUpload) {

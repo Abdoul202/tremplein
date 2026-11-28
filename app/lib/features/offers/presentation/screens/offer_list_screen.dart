@@ -52,81 +52,116 @@ class _OfferListScreenState extends State<OfferListScreen> {
     );
   }
 
-  Widget _filtersPanel() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
-        title: Text(
-          'Filtres (domaine, ville, durée)',
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        leading: const Icon(Icons.filter_list),
-        children: [
-          TextField(
-            controller: _fieldController,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _applyFilters(),
-            decoration: InputDecoration(
-              labelText: 'Domaine',
-              hintText: 'Ex. Informatique',
-              suffixIcon: IconButton(
-                icon: const Icon(Icons.check),
-                tooltip: 'Appliquer les filtres',
-                onPressed: _applyFilters,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _cityController,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _applyFilters(),
-            decoration: const InputDecoration(
-              labelText: 'Ville',
-              hintText: 'Ex. Paris',
-            ),
-          ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<int?>(
-            initialValue: _durationMonths,
-            decoration: const InputDecoration(labelText: 'Durée'),
-            items: [
-              const DropdownMenuItem<int?>(
-                value: null,
-                child: Text('Toutes les durées'),
-              ),
-              for (final months in _durationOptions)
-                DropdownMenuItem<int?>(
-                  value: months,
-                  child: Text('$months mois'),
-                ),
-            ],
-            onChanged: (value) {
-              setState(() => _durationMonths = value);
-              _applyFilters();
-            },
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _clearFilters,
-              icon: const Icon(Icons.clear_all),
-              label: const Text('Réinitialiser'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _retry() {
     context.read<OfferListBloc>().add(const OfferListRefreshed());
   }
 
   void _openOffer(Offer offer) {
     context.go('/offers/${offer.id}', extra: offer);
+  }
+
+  Widget _filtersPanel() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: BlocBuilder<OfferListBloc, OfferListState>(
+        builder: (context, state) {
+          final filters = state.filters;
+          final activeCount = [
+            filters.field != null && filters.field!.isNotEmpty,
+            filters.city != null && filters.city!.isNotEmpty,
+            filters.durationMonths != null,
+          ].where((active) => active).length;
+
+          return ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
+            leading: Badge(
+              isLabelVisible: activeCount > 0,
+              label: Text('$activeCount'),
+              child: const Icon(Icons.filter_list),
+            ),
+            title: Text(
+              'Filtres (domaine, ville, durée)',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            children: [
+              if (activeCount > 0) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    if (filters.field != null && filters.field!.isNotEmpty)
+                      Chip(label: Text('Domaine : ${filters.field!}')),
+                    if (filters.city != null && filters.city!.isNotEmpty)
+                      Chip(label: Text('Ville : ${filters.city!}')),
+                    if (filters.durationMonths != null)
+                      Chip(
+                        label: Text('Durée : ${filters.durationMonths!} mois'),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
+              TextField(
+                controller: _fieldController,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _applyFilters(),
+                decoration: const InputDecoration(
+                  labelText: 'Domaine',
+                  hintText: 'Ex. Informatique',
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _cityController,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _applyFilters(),
+                decoration: const InputDecoration(
+                  labelText: 'Ville',
+                  hintText: 'Ex. Paris',
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<int?>(
+                initialValue: _durationMonths,
+                decoration: const InputDecoration(labelText: 'Durée'),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('Toutes les durées'),
+                  ),
+                  for (final months in _durationOptions)
+                    DropdownMenuItem<int?>(
+                      value: months,
+                      child: Text('$months mois'),
+                    ),
+                ],
+                onChanged: (value) {
+                  setState(() => _durationMonths = value);
+                },
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton.icon(
+                    onPressed: _clearFilters,
+                    icon: const Icon(Icons.clear_all),
+                    label: const Text('Réinitialiser'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: _applyFilters,
+                    icon: const Icon(Icons.check),
+                    label: const Text('Appliquer'),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   @override

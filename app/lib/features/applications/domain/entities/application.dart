@@ -26,6 +26,18 @@ enum ApplicationStatus {
     };
   }
 
+  /// Verb-first label used on recruiter action buttons.
+  String get actionLabel {
+    return switch (this) {
+      ApplicationStatus.applied => 'Remettre en envoi',
+      ApplicationStatus.reviewing => 'Passer en examen',
+      ApplicationStatus.interview => 'Inviter en entretien',
+      ApplicationStatus.offer => 'Faire une offre',
+      ApplicationStatus.accepted => 'Accepter',
+      ApplicationStatus.rejected => 'Refuser',
+    };
+  }
+
   List<ApplicationStatus> get allowedTransitions {
     return switch (this) {
       ApplicationStatus.applied => const [
