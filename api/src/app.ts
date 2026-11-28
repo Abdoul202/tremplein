@@ -3,6 +3,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { errorMiddleware, notFoundHandler, apiError } from './shared/errors';
+import { adminRouter } from './modules/admin/admin.routes';
 import { applicationsRouter } from './modules/applications/applications.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { companiesRouter } from './modules/companies/companies.routes';
@@ -33,6 +34,8 @@ export function createApp(): express.Express {
   app.get('/api/v1/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  app.use('/admin', adminRouter);
 
   app.use('/api/v1/auth', authLimiter, authRouter);
   app.use('/api/v1/companies', companiesRouter);

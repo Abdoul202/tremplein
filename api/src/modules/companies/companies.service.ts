@@ -14,7 +14,7 @@ export interface ListCompaniesQuery {
 
 export interface CreateCompanyInput {
   name: string;
-  city: string;
+  city?: string;
   description?: string;
 }
 

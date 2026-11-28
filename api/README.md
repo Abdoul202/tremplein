@@ -33,7 +33,7 @@ Tests use an in-memory MongoDB by default. If the binary cannot be started, set 
 | Method | Path | Role | Success | Notes |
 | --- | --- | --- | --- | --- |
 | GET | `/api/v1/health` | public | 200 | Liveness probe used by Docker and Compose. |
-| POST | `/api/v1/auth/register` | public | 201 | Creates a student; unknown fields stripped; 409 on duplicate email. |
+| POST | `/api/v1/auth/register` | public | 201 | Creates a `student` by default, or a `recruiter` with `accountType: "recruiter"` + `companyName` (company created and attached automatically; 409 when the name exists). Unknown fields stripped; 409 on duplicate email. |
 | POST | `/api/v1/auth/login` | public | 200 | Returns access and refresh tokens; 401 on bad credentials. |
 | POST | `/api/v1/auth/refresh` | public | 200 | Rotates the refresh token; reuse of an old token returns 401. |
 | POST | `/api/v1/auth/logout` | authenticated | 204 | Revokes the current session; optional `{ "refreshToken": "..." }` body. |
@@ -42,7 +42,7 @@ Tests use an in-memory MongoDB by default. If the binary cannot be started, set 
 | GET | `/api/v1/companies/:id` | authenticated | 200 | 404 when unknown. |
 | POST | `/api/v1/companies` | coordinator | 201 | Unique name; 403 for other roles. |
 | PATCH | `/api/v1/companies/:id` | coordinator | 200 | Updates name/city/description and refreshes offer `companyName`. |
-| GET | `/api/v1/offers` | authenticated | 200 | `page`, `limit` (max 50), `field`, `city`, `status`, `q`, `sort`. |
+| GET | `/api/v1/offers` | authenticated | 200 | `page`, `limit` (max 50), `field`, `city`, `status`, `durationMonths`, `q`, `sort`; `mine=1` restricts to the recruiter's company. |
 | GET | `/api/v1/offers/:id` | authenticated | 200 | 404 when unknown. |
 | POST | `/api/v1/offers` | recruiter or coordinator | 201 | Recruiter `companyId` is forced from the token; coordinator sends it in the body. |
 | PATCH | `/api/v1/offers/:id` | owner recruiter or coordinator | 200 | 403 when the recruiter does not own the company. |
@@ -62,6 +62,17 @@ Tests use an in-memory MongoDB by default. If the binary cannot be started, set 
 | GET | `/api/v1/coordinator/placements` | coordinator | 200 | Aggregation by company and status; `page`, `limit`, `status`, `companyId`. |
 
 Application transitions: `applied -> reviewing/interview/rejected`, `reviewing -> interview/offer/rejected`, `interview -> reviewing/offer/rejected`, `offer -> accepted/rejected/reviewing`; `accepted` and `rejected` are terminal. Interview transitions: `proposed -> confirmed/declined/cancelled`, `confirmed -> cancelled`; `declined` and `cancelled` are terminal.
+
+## Coordinator web console (`/admin`)
+
+Server-rendered HTML console mounted outside `/api/v1`, reusing the same services. Sign in at `/admin/login` with a **coordinator** account (e.g. the seeded `coordinator@interntrack.test`):
+
+- `/admin` — dashboard: users, companies and applications/offers aggregated by status.
+- `/admin/offers` — validate, close or delete any offer (the same authorization rules as the API apply).
+- `/admin/companies` — create a company, rename it (offer and application names are synced), and **attach a self-registered recruiter by email** to an existing company.
+- `/admin/applications` — read-only list with student, offer and company names.
+
+Security: the session is a signed JWT (type `admin`, 8 h) stored in an `HttpOnly`, `SameSite=Strict` cookie scoped to `/admin`; every form carries a double-submit CSRF token; the login endpoint is rate-limited (20 attempts / 15 min). Anonymous visitors and non-coordinator accounts are rejected.
 
 Lists return `{ "items": [], "page": 1, "limit": 20, "total": 0 }`. All errors use `{ "error": { "code": "...", "message": "...", "details": {} } }` with codes `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `VALIDATION_ERROR`, `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`.
 
