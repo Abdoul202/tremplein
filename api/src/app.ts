@@ -3,8 +3,11 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { errorMiddleware, notFoundHandler, apiError } from './shared/errors';
+import { applicationsRouter } from './modules/applications/applications.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { companiesRouter } from './modules/companies/companies.routes';
+import { coordinatorRouter } from './modules/coordinator/coordinator.routes';
+import { applicationInterviewsRouter, interviewsRouter } from './modules/interviews/interviews.routes';
 import { offersRouter } from './modules/offers/offers.routes';
 
 const authLimiter = rateLimit({
@@ -28,6 +31,10 @@ export function createApp(): express.Express {
   app.use('/api/v1/auth', authLimiter, authRouter);
   app.use('/api/v1/companies', companiesRouter);
   app.use('/api/v1/offers', offersRouter);
+  app.use('/api/v1/applications/:id/interviews', applicationInterviewsRouter);
+  app.use('/api/v1/applications', applicationsRouter);
+  app.use('/api/v1/interviews', interviewsRouter);
+  app.use('/api/v1/coordinator', coordinatorRouter);
 
   app.use(notFoundHandler);
   app.use(errorMiddleware);

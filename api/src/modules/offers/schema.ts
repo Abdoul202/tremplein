@@ -12,6 +12,15 @@ export const createOfferSchema = z.object({
   companyId: objectIdSchema.optional(),
 });
 
+export const updateOfferSchema = z.object({
+  title: z.string().min(3).max(150).optional(),
+  field: z.string().min(1).max(80).optional(),
+  city: z.string().min(1).max(100).optional(),
+  durationMonths: z.number().int().min(1).max(36).optional(),
+  description: z.string().min(10).max(5000).optional(),
+  status: z.enum(OFFER_STATUSES).optional(),
+});
+
 export const listOffersQuerySchema = paginationSchema.extend({
   field: z.string().min(1).max(80).optional(),
   city: z.string().min(1).max(100).optional(),

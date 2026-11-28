@@ -82,3 +82,91 @@ Authorization: Bearer {{accessToken}}
 ### Offer detail
 GET {{baseUrl}}/offers/REPLACE_WITH_OFFER_ID
 Authorization: Bearer {{accessToken}}
+
+### Update offer (owner recruiter or coordinator)
+PATCH {{baseUrl}}/offers/REPLACE_WITH_OFFER_ID
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Stage backend TypeScript",
+  "durationMonths": 9
+}
+
+### Delete offer (owner recruiter or coordinator)
+DELETE {{baseUrl}}/offers/REPLACE_WITH_OFFER_ID
+Authorization: Bearer {{accessToken}}
+
+### Validate offer (coordinator)
+POST {{baseUrl}}/offers/REPLACE_WITH_OFFER_ID/validate
+Authorization: Bearer {{accessToken}}
+
+### Update company (coordinator)
+PATCH {{baseUrl}}/companies/REPLACE_WITH_COMPANY_ID
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Example Company Renamed",
+  "city": "Nice"
+}
+
+### Create application (student)
+POST {{baseUrl}}/applications
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "offerId": "REPLACE_WITH_OFFER_ID",
+  "cvUrl": "https://example.test/cv/student.pdf",
+  "coverLetter": "Please consider my application"
+}
+
+### My applications (student)
+GET {{baseUrl}}/applications/mine?page=1&limit=20&status=applied
+Authorization: Bearer {{accessToken}}
+
+### Company applications (recruiter)
+GET {{baseUrl}}/applications/company?page=1&limit=20&status=applied
+Authorization: Bearer {{accessToken}}
+
+### Application detail
+GET {{baseUrl}}/applications/REPLACE_WITH_APPLICATION_ID
+Authorization: Bearer {{accessToken}}
+
+### Update application status (company recruiter)
+PATCH {{baseUrl}}/applications/REPLACE_WITH_APPLICATION_ID/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "reviewing"
+}
+
+### List interviews
+GET {{baseUrl}}/applications/REPLACE_WITH_APPLICATION_ID/interviews?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### Schedule interview (company recruiter)
+POST {{baseUrl}}/applications/REPLACE_WITH_APPLICATION_ID/interviews
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "scheduledAt": "2026-12-15T10:00:00.000Z",
+  "mode": "remote",
+  "note": "Technical screening"
+}
+
+### Confirm or decline interview (owner student), cancel (company recruiter)
+PATCH {{baseUrl}}/interviews/REPLACE_WITH_INTERVIEW_ID
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### Coordinator placements
+GET {{baseUrl}}/coordinator/placements?page=1&limit=20&status=applied&companyId=REPLACE_WITH_COMPANY_ID
+Authorization: Bearer {{accessToken}}

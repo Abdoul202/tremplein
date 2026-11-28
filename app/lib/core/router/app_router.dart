@@ -5,17 +5,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../di/service_locator.dart';
+import '../../features/applications/presentation/bloc/application_detail_bloc.dart';
+import '../../features/applications/presentation/bloc/application_list_bloc.dart';
+import '../../features/applications/presentation/cubit/apply_cubit.dart';
+import '../../features/applications/presentation/screens/application_detail_screen.dart';
+import '../../features/applications/presentation/screens/application_list_screen.dart';
+import '../../features/applications/presentation/screens/apply_screen.dart';
+import '../../features/auth/domain/entities/auth_user.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/auth_event.dart';
 import '../../features/auth/presentation/bloc/auth_state.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/coordinator/presentation/bloc/placement_bloc.dart';
+import '../../features/coordinator/presentation/screens/placement_screen.dart';
+import '../../features/offers/domain/entities/offer.dart';
 import '../../features/offers/presentation/bloc/offer_list_bloc.dart';
 import '../../features/offers/presentation/bloc/offer_list_event.dart';
 import '../../features/offers/presentation/cubit/offer_detail_cubit.dart';
 import '../../features/offers/presentation/screens/offer_detail_screen.dart';
 import '../../features/offers/presentation/screens/offer_list_screen.dart';
+import '../../features/recruiter/presentation/bloc/pipeline_bloc.dart';
+import '../../features/recruiter/presentation/cubit/interview_cubit.dart';
+import '../../features/recruiter/presentation/screens/pipeline_screen.dart';
 import '../theme/app_theme.dart';
+import 'route_access.dart';
 import 'splash_screen.dart';
 
 class AuthRouterRefresh extends ChangeNotifier {
@@ -54,7 +68,8 @@ class AppRouter {
           builder: (context, state) => const RegisterScreen(),
         ),
         ShellRoute(
-          builder: (context, state, child) => _AppShell(child: child),
+          builder: (context, state, child) =>
+              _AppShell(location: state.matchedLocation, child: child),
           routes: [
             GoRoute(path: '/', redirect: (context, state) => '/offers'),
             GoRoute(
@@ -72,6 +87,57 @@ class AppRouter {
                 child: OfferDetailScreen(
                   offerId: state.pathParameters['id'] ?? '',
                 ),
+              ),
+            ),
+            GoRoute(
+              path: '/applications',
+              builder: (context, state) => BlocProvider<ApplicationListBloc>(
+                create: (_) =>
+                    getIt<ApplicationListBloc>()
+                      ..add(const ApplicationListStarted()),
+                child: const ApplicationListScreen(),
+              ),
+            ),
+            GoRoute(
+              path: '/applications/apply/:offerId',
+              builder: (context, state) => BlocProvider<ApplyCubit>(
+                create: (_) => getIt<ApplyCubit>(),
+                child: ApplyScreen(
+                  offerId: state.pathParameters['offerId'] ?? '',
+                  offer: state.extra is Offer ? state.extra as Offer : null,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/applications/:id',
+              builder: (context, state) => MultiBlocProvider(
+                providers: [
+                  BlocProvider<ApplicationDetailBloc>(
+                    create: (_) => getIt<ApplicationDetailBloc>(),
+                  ),
+                  BlocProvider<InterviewCubit>(
+                    create: (_) => getIt<InterviewCubit>(),
+                  ),
+                ],
+                child: ApplicationDetailScreen(
+                  applicationId: state.pathParameters['id'] ?? '',
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/recruiter',
+              builder: (context, state) => BlocProvider<PipelineBloc>(
+                create: (_) =>
+                    getIt<PipelineBloc>()..add(const PipelineStarted()),
+                child: const PipelineScreen(),
+              ),
+            ),
+            GoRoute(
+              path: '/coordinator',
+              builder: (context, state) => BlocProvider<PlacementBloc>(
+                create: (_) =>
+                    getIt<PlacementBloc>()..add(const PlacementStarted()),
+                child: const PlacementScreen(),
               ),
             ),
           ],
@@ -105,27 +171,20 @@ class AppRouter {
   late final GoRouter router;
 
   String? _redirect(BuildContext context, GoRouterState state) {
-    final status = _authBloc.state.status;
-    final location = state.matchedLocation;
-    final isAuthRoute = location == '/login' || location == '/register';
-
-    if (status == AppAuthStatus.unknown) {
-      return location == '/splash' ? null : '/splash';
-    }
-    if (!status.isAuthenticated) {
-      return isAuthRoute ? null : '/login';
-    }
-    if (location == '/splash' || location == '/' || isAuthRoute) {
-      return '/offers';
-    }
-    return null;
+    final authState = _authBloc.state;
+    return RouteAccess.redirect(
+      status: authState.status,
+      role: authState.user?.role,
+      location: state.matchedLocation,
+    );
   }
 }
 
 class _AppShell extends StatelessWidget {
-  const _AppShell({required this.child});
+  const _AppShell({required this.child, required this.location});
 
   final Widget child;
+  final String location;
 
   @override
   Widget build(BuildContext context) {
@@ -154,19 +213,23 @@ class _AppShell extends StatelessWidget {
         ],
       ),
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.work_outline),
-            selectedIcon: Icon(Icons.work),
-            label: 'Offres',
-          ),
-        ],
-        onDestinationSelected: (index) {
-          if (index == 0) {
-            context.go('/offers');
-          }
+      bottomNavigationBar: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, state) {
+          final role = state.user?.role ?? UserRole.student;
+          final destinations = RouteAccess.destinations(role);
+          return NavigationBar(
+            selectedIndex: RouteAccess.selectedIndex(location, role),
+            destinations: [
+              for (final destination in destinations)
+                NavigationDestination(
+                  icon: Icon(destination.icon),
+                  label: destination.label,
+                ),
+            ],
+            onDestinationSelected: (index) {
+              context.go(destinations[index].path);
+            },
+          );
         },
       ),
     );
