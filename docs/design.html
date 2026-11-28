@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>InternTrack — Document de conception</title>
+<style>
+@page { size: A4; margin: 2cm; }
+body { font-family: "Liberation Sans", sans-serif; font-size: 10pt; line-height: 1.35; color: #202633; }
+h1 { font-size: 20pt; text-align: center; color: #2b4c7e; margin-bottom: 4pt; }
+h2 { font-size: 14pt; color: #2b4c7e; border-bottom: 2px solid #2b4c7e; margin-top: 18pt; }
+h3 { font-size: 11pt; color: #3a5f96; margin-top: 12pt; }
+.subtitle { text-align: center; font-size: 12pt; color: #555; margin-bottom: 18pt; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin-top: 8pt; }
+th, td { border: 1px solid #9aabbd; padding: 4pt; vertical-align: top; }
+th { background: #dfe8f3; color: #213a5c; }
+code { font-family: "Liberation Mono", monospace; font-size: 8.5pt; }
+.page-break { page-break-before: always; }
+img { max-width: 100%; }
+ul { margin-top: 4pt; margin-bottom: 4pt; }
+.footer { text-align: center; font-size: 8pt; color: #777; margin-top: 18pt; }
+</style>
+</head>
+<body>
+
+<h1>InternTrack — Document de conception</h1>
+<p class="subtitle">T15 — Advanced Mobile Development — Milestone 1 — InternTrack Team (5 membres)</p>
+
+<h2>1. Produit</h2>
+<p><b>Problème.</b> Les entreprises publient des stages sur des messageries ou des fichiers partagés ; les étudiants postulent par e-mail puis perdent le fil des relances. Le coordinateur scolaire n'a aucune vue consolidée des placements. InternTrack centralise les offres, les candidatures, les décisions et les entretiens dans une application mobile avec des règles d'accès strictes.</p>
+<p><b>Acteurs.</b></p>
+<ul>
+<li><b>Student</b> : cherche une offre, postule avec un CV PDF, suit son pipeline, répond à une invitation d'entretien.</li>
+<li><b>Recruiter</b> : appartient à une entreprise, publie des offres, ne voit que les candidatures de sa compagnie, planifie des entretiens.</li>
+<li><b>Coordinator</b> : voit toutes les offres et les placements, peut valider une offre et consulter les statistiques agrégées.</li>
+</ul>
+<p><b>Hypothèses.</b> Une candidature est unique par offre et par étudiant. L'entreprise est le périmètre d'autorisation du recruteur. Le coordinateur n'édite pas les candidatures des étudiants, il lit uniquement les placements. Les fichiers CV sont stockés derrière une URL signée à usage unique, jamais dans la base.</p>
+
+<h3>1.1 Histoires utilisateur (priorisées)</h3>
+<table>
+<tr><th>Prio</th><th>Histoire</th></tr>
+<tr><td>Must</td><td>En tant qu'étudiant, je veux filtrer les offres par domaine, ville et durée afin de trouver un stage pertinent.</td></tr>
+<tr><td>Must</td><td>En tant qu'étudiant, je veux voir le détail d'une offre afin de décider si je postule.</td></tr>
+<tr><td>Must</td><td>En tant qu'étudiant, je veux postuler une seule fois avec mon CV PDF afin de ne pas doubler ma candidature.</td></tr>
+<tr><td>Must</td><td>En tant qu'étudiant, je veux voir le statut de mes candidatures afin de savoir où j'en suis.</td></tr>
+<tr><td>Must</td><td>En tant que recruteur, je veux publier une offre afin d'attirer des candidats.</td></tr>
+<tr><td>Must</td><td>En tant que recruteur, je veux voir uniquement les candidatures de mon entreprise afin de respecter la confidentialité.</td></tr>
+<tr><td>Must</td><td>En tant que recruteur, je veux faire évoluer le statut d'une candidature afin de tenir le pipeline à jour.</td></tr>
+<tr><td>Must</td><td>En tant que recruteur, je veux proposer un entretien avec une date afin d'organiser la sélection.</td></tr>
+<tr><td>Must</td><td>En tant qu'étudiant, je veux confirmer ou refuser un entretien afin que le recruteur sache si je viens.</td></tr>
+<tr><td>Must</td><td>En tant que coordinateur, je veux voir tous les placements afin de produire les statistiques de l'école.</td></tr>
+<tr><td>Should</td><td>En tant qu'étudiant, je veux rechercher dans les offres avec un texte libre afin de gagner du temps.</td></tr>
+<tr><td>Should</td><td>En tant qu'étudiant, je veux recevoir les offres depuis le cache hors ligne afin de consulter mes dernières recherches dans le métro.</td></tr>
+<tr><td>Should</td><td>En tant que recruteur, je veux filtrer les candidatures par statut afin de traiter le pipeline par lot.</td></tr>
+<tr><td>Should</td><td>En tant que coordinateur, je veux valider une offre afin d'éviter les offres frauduleuses.</td></tr>
+<tr><td>Could</td><td>En tant qu'étudiant, je veux modifier ma candidature après dépôt afin de corriger une faute.</td></tr>
+<tr><td>Could</td><td>En tant que recruteur, je veux exporter le rapport d'entretien afin d'archiver la décision.</td></tr>
+<tr><td>Could</td><td>En tant qu'étudiant, je veux changer la langue de l'application afin de travailler en anglais.</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>2. Modèle de données</h2>
+<p><b>Collections et relations.</b> Quatre collections métier en plus de <code>users</code>. Les entités indépendantes sont référencées ; les champs d'identité minimaux sont dénormalisés dans les listes pour éviter une jointure côté client.</p>
+<table>
+<tr><th>Collection</th><th>Champs principaux</th><th>Relations / décision embed vs reference</th></tr>
+<tr><td>users</td><td><code>_id, email, passwordHash, role, fullName, companyId?, tokenVersion, createdAt</code></td><td>Référence vers companies pour les recruteurs. Le rôle est sur l'utilisateur (admin = coordinator).</td></tr>
+<tr><td>companies</td><td><code>_id, name, city, description, recruiterIds[], createdAt</code></td><td>Référence les utilisateurs. Les offres référencent la compagnie : une compagnie vit indépendamment de ses offres.</td></tr>
+<tr><td>offers</td><td><code>_id, companyId, title, field, city, durationMonths, description, status(draft/published/validated/closed), createdBy, createdAt</code></td><td>Référence companies. Le nom de la compagnie est dénormalisé dans companyName pour l'affichage des listes ; les renommages utilisent une mise à jour atomique des offres.</td></tr>
+<tr><td>applications</td><td><code>_id, offerId, companyId, studentId, cvUrl, cvKey, coverLetter, status(applied/reviewing/interview/offer/accepted/rejected), createdAt, updatedAt</code></td><td>Référence offers, companies et users. companyId est dupliqué pour rendre l'autorisation du recruteur O(1). Index unique (offerId, studentId) : un seul dépôt par offre.</td></tr>
+<tr><td>interviews</td><td><code>_id, applicationId, companyId, scheduledAt, mode(remote/onsite), location?, note, status(proposed/confirmed/declined/cancelled), createdBy, createdAt</code></td><td>Référence applications ; le statut de l'entretien est répercuté sur l'application dans la même logique applicative.</td></tr>
+<tr><td>refreshTokens</td><td><code>_id, userId, tokenHash, expiresAt, revokedAt?</code></td><td>Référence users. Hash SHA-256 du token, rotation à chaque refresh, TTL MongoDB sur expiresAt.</td></tr>
+<tr><td>uploads</td><td><code>_id, key, ownerId, mime, size, createdAt</code></td><td>Référence users. Métadonnées du CV ; le fichier binaire est stocké localement ou dans S3 selon STORAGE_DRIVER.</td></tr>
+</table>
+<h3>2.1 Choix embed / reference justifiés</h3>
+<ul>
+<li>Les rôles et le nom de la compagnie sont embarqués dans les réponses de liste (petits, rarement modifiés) pour limiter les jointures à chaque requête.</li>
+<li>Les candidatures et les entretiens sont des collections séparées : cycles de vie et permissions différents, et une offre peut recevoir des centaines de candidatures.</li>
+<li>Les tokens de refresh sont une collection dédiée avec TTL, pas un champ du user : révoquer une session n'affecte pas les autres appareils.</li>
+</ul>
+<p><b>Indexes.</b> users.email (unique), offers(field, city, status), offers.createdAt, offers.title (text), applications(offerId, studentId) (unique), applications(studentId, createdAt), applications(companyId, status), interviews(applicationId), interviews(scheduledAt), refreshTokens(userId), uploads(key) (unique), TTL sur refreshTokens.expiresAt.</p>
+
+<div class="page-break"></div>
+<h2>3. API — table des endpoints</h2>
+<p>Toutes les erreurs ont la forme <code>error: (code, message, details?)</code> ; les listes utilisent <code>items, page, limit, total</code> avec <code>limit &lt;= 50</code>. Les body, query et paramètres sont validés par Zod en mode strip. Préfixe commun : <code>/api/v1</code>.</p>
+<table>
+<tr><th>Méthode</th><th>Chemin</th><th>Rôle</th><th>Succès</th><th>Erreurs / autorisation</th></tr>
+<tr><td>POST</td><td>/auth/register</td><td>public</td><td>201</td><td>422 validation, 409 email existant ; role forcé à student.</td></tr>
+<tr><td>POST</td><td>/auth/login</td><td>public</td><td>200</td><td>401 identifiants invalides, 429 rate limit.</td></tr>
+<tr><td>POST</td><td>/auth/refresh</td><td>public</td><td>200</td><td>401 token invalide/révoqué ; rotation et révocation de l'ancien.</td></tr>
+<tr><td>POST</td><td>/auth/logout</td><td>auth</td><td>204</td><td>401 ; révoque la session courante.</td></tr>
+<tr><td>GET</td><td>/me</td><td>auth</td><td>200</td><td>401 ; utilisateur courant.</td></tr>
+<tr><td>POST</td><td>/companies</td><td>coordinator</td><td>201</td><td>403, 422 ; nom unique.</td></tr>
+<tr><td>GET</td><td>/companies</td><td>auth</td><td>200</td><td>400 pagination ; filtre city.</td></tr>
+<tr><td>GET</td><td>/companies/:id</td><td>auth</td><td>200</td><td>404 ; visible par tous les utilisateurs connectés.</td></tr>
+<tr><td>GET</td><td>/offers</td><td>auth</td><td>200</td><td>400 pagination ; filtres field, city, status, q, tri createdAt.</td></tr>
+<tr><td>GET</td><td>/offers/:id</td><td>auth</td><td>200</td><td>404 ; lecture pour les utilisateurs connectés.</td></tr>
+<tr><td>POST</td><td>/offers</td><td>recruiter, coordinator</td><td>201</td><td>403, 422 ; companyId imposé depuis le token pour un recruiter.</td></tr>
+<tr><td>PATCH</td><td>/offers/:id</td><td>owner recruiter, coordinator</td><td>200</td><td>403 propriété, 422, 404.</td></tr>
+<tr><td>DELETE</td><td>/offers/:id</td><td>owner recruiter, coordinator</td><td>204</td><td>403, 409 si candidatures actives.</td></tr>
+<tr><td>POST</td><td>/offers/:id/validate</td><td>coordinator</td><td>200</td><td>403, 409 si déjà validée.</td></tr>
+<tr><td>POST</td><td>/uploads/cv/sign</td><td>student</td><td>200</td><td>422, 413 ; retourne url, key, expiresAt.</td></tr>
+<tr><td>PUT</td><td>/uploads/cv/:key</td><td>signé HMAC</td><td>200</td><td>403 signature, 415 type, 413 taille ; PDF uniquement, 5 Mo max.</td></tr>
+<tr><td>POST</td><td>/applications</td><td>student</td><td>201</td><td>409 doublon, 422, 404 offre ; studentId issu du token.</td></tr>
+<tr><td>GET</td><td>/applications/mine</td><td>student</td><td>200</td><td>400 pagination ; uniquement les siennes.</td></tr>
+<tr><td>GET</td><td>/applications/company</td><td>recruiter</td><td>200</td><td>403, 400 pagination ; filtre status, companyId du token.</td></tr>
+<tr><td>GET</td><td>/applications/:id</td><td>participant</td><td>200</td><td>403, 404 ; étudiant propriétaire, recruteur de la compagnie ou coordinateur.</td></tr>
+<tr><td>PATCH</td><td>/applications/:id/status</td><td>recruteur owner</td><td>200</td><td>403, 422 transition invalide, 409.</td></tr>
+<tr><td>GET</td><td>/applications/:id/interviews</td><td>participant</td><td>200</td><td>403 ; mêmes règles que la candidature.</td></tr>
+<tr><td>POST</td><td>/applications/:id/interviews</td><td>recruteur owner</td><td>201</td><td>403, 422 date passée, 409 doublon.</td></tr>
+<tr><td>PATCH</td><td>/interviews/:id</td><td>participant</td><td>200</td><td>403, 422, 409 ; confirmer/refuser pour l'étudiant, annuler pour le recruteur.</td></tr>
+<tr><td>GET</td><td>/coordinator/placements</td><td>coordinator</td><td>200</td><td>403, 400 ; agrégation MongoDB par compagnie et statut.</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>4. Application mobile</h2>
+<h3>4.1 Maquettes des écrans principaux</h3>
+<p><img src="wireframes.png" alt="Maquettes" /></p>
+<p>Chaque écran de liste possède quatre états explicites : chargement (squelettes), vide (illustration + action), erreur (message + bouton Réessayer), contenu. Les champs de formulaire affichent les erreurs serveur 422 à côté du champ concerné.</p>
+<h3>4.2 Navigation et blocs</h3>
+<p><img src="navigation.png" alt="Navigation" /></p>
+<table>
+<tr><th>Feature</th><th>Bloc / Cubit</th><th>États et transformers</th></tr>
+<tr><td>auth</td><td>AuthBloc</td><td>unknown/loading/authenticated/unauthenticated/failure ; flux émis par AuthRepository.</td></tr>
+<tr><td>offers</td><td>OfferListBloc, OfferDetailCubit</td><td>loading/empty/error/content ; distinct() et debounce(350 ms) sur la recherche.</td></tr>
+<tr><td>applications</td><td>ApplicationListBloc, ApplicationDetailBloc</td><td>optimistic status avec rollback ; droppable() sur la pagination.</td></tr>
+<tr><td>recruiter</td><td>PipelineBloc, InterviewCubit</td><td>filtre par statut, snackbar sur erreur 422 de transition.</td></tr>
+<tr><td>coordinator</td><td>PlacementBloc</td><td>agrégats ; cache-then-network.</td></tr>
+<tr><td>upload</td><td>CvUploadCubit</td><td>picked/signing/uploading/done/failure ; progrès et remplace l'URL signée.</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>5. Architecture</h2>
+<p><img src="architecture-system.png" alt="Architecture système" /></p>
+<p><img src="architecture-layers.png" alt="Architecture en couches" /></p>
+<p>Le domaine ne dépend ni de Flutter ni de Dio. Les exceptions techniques sont converties en Failure une seule fois, dans OfferRepositoryImpl. Le composition root <code>service_locator.dart</code> est le seul endroit où les implémentations sont enregistrées.</p>
+
+<div class="page-break"></div>
+<h2>6. Plan de travail et risques</h2>
+<table>
+<tr><th>Rôle</th><th>Responsabilité</th><th>Livrable principal</th></tr>
+<tr><td>Team lead</td><td>Planning, issue board, notes de réunion, intégration</td><td>Jalons M0–M4, release taguée</td></tr>
+<tr><td>API lead</td><td>Design API, schéma Mongoose, revue sécurité, tests</td><td>Endpoints et tests d'intégration</td></tr>
+<tr><td>App lead</td><td>Architecture Flutter, navigation, core, revues</td><td>Features et route guard</td></tr>
+<tr><td>Quality lead</td><td>CI, lints, stratégie de tests, builds</td><td>Workflow GitHub Actions, APK</td></tr>
+<tr><td>Product/UX lead</td><td>Parcours, maquettes, états vides/erreur, accessibilité</td><td>Maquettes et écrans finaux</td></tr>
+</table>
+<p>Issue board : <code>https://github.com/&lt;org&gt;/interntrack/projects</code> (à renseigner après création du dépôt distant).</p>
+<ul>
+<li><b>Risque 1 — déploiement tardif.</b> Atlas et l'hébergeur doivent être configurés dès M2 ; mitigation : Docker Compose + Caddy en local, variables d'environnement validées au démarrage.</li>
+<li><b>Risque 2 — concurrence sur les candidatures.</b> Mitigation : index unique (offerId, studentId) et test d'intégration sur deux requêtes simultanées.</li>
+<li><b>Risque 3 — refresh concurrent.</b> Mitigation : verrou partagé dans AuthRepository et rotation atomique du token.</li>
+<li><b>Risque 4 — taille du projet.</b> Mitigation : walking skeleton à M2, puis feature par feature, PR revues le jour même.</li>
+<li><b>Risque 5 — secrets dans Git.</b> Mitigation : .env.example sans valeurs, scan secret en CI, rotation immédiate si fuite.</li>
+</ul>
+<p class="footer">InternTrack — Milestone 1 — document de conception — 5 membres</p>
+
+</body>
+</html>
