@@ -9,6 +9,9 @@ export interface Application {
   offerId: Types.ObjectId;
   companyId: Types.ObjectId;
   studentId: Types.ObjectId;
+  offerTitle: string;
+  companyName: string;
+  studentFullName: string;
   cvUrl: string;
   cvKey?: string;
   coverLetter?: string;
@@ -22,6 +25,9 @@ const applicationSchema = new Schema<Application>(
     offerId: { type: Schema.Types.ObjectId, ref: 'Offer', required: true },
     companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true },
     studentId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    offerTitle: { type: String, required: true },
+    companyName: { type: String, required: true },
+    studentFullName: { type: String, required: true },
     cvUrl: { type: String, required: true },
     cvKey: { type: String },
     coverLetter: { type: String },
@@ -46,6 +52,9 @@ export interface ApplicationDto {
   offerId: string;
   companyId: string;
   studentId: string;
+  offerTitle: string;
+  companyName: string;
+  studentFullName: string;
   cvUrl: string;
   cvKey?: string;
   coverLetter?: string;
@@ -60,6 +69,9 @@ export function toApplicationDto(application: Application): ApplicationDto {
     offerId: String(application.offerId),
     companyId: String(application.companyId),
     studentId: String(application.studentId),
+    offerTitle: application.offerTitle,
+    companyName: application.companyName,
+    studentFullName: application.studentFullName,
     cvUrl: application.cvUrl,
     ...(application.cvKey ? { cvKey: application.cvKey } : {}),
     ...(application.coverLetter ? { coverLetter: application.coverLetter } : {}),

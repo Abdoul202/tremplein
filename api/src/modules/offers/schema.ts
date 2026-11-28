@@ -25,7 +25,9 @@ export const listOffersQuerySchema = paginationSchema.extend({
   field: z.string().min(1).max(80).optional(),
   city: z.string().min(1).max(100).optional(),
   status: z.enum(OFFER_STATUSES).optional(),
+  durationMonths: z.coerce.number().int().min(1).max(36).optional(),
   q: z.string().min(1).max(100).optional(),
+  mine: z.enum(['1', 'true']).optional(),
   sort: z.enum(['newest', 'oldest', 'createdAt', '-createdAt']).default('-createdAt'),
 });
 

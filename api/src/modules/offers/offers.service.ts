@@ -12,7 +12,9 @@ export interface ListOffersQuery {
   field?: string;
   city?: string;
   status?: Offer['status'];
+  durationMonths?: number;
   q?: string;
+  mine?: '1' | 'true';
   sort: 'newest' | 'oldest' | 'createdAt' | '-createdAt';
 }
 
@@ -25,7 +27,7 @@ export interface CreateOfferInput {
   companyId?: string;
 }
 
-export async function listOffers(query: ListOffersQuery): Promise<Page<OfferDto>> {
+export async function listOffers(query: ListOffersQuery, user: AuthUser): Promise<Page<OfferDto>> {
   const filter: FilterQuery<Offer> = {};
 
   if (query.field) {
@@ -36,6 +38,15 @@ export async function listOffers(query: ListOffersQuery): Promise<Page<OfferDto>
   }
   if (query.status) {
     filter.status = query.status;
+  }
+  if (query.durationMonths !== undefined) {
+    filter.durationMonths = query.durationMonths;
+  }
+  if (query.mine && user.role === 'recruiter') {
+    if (!user.companyId) {
+      throw apiError('FORBIDDEN', 'Recruiter must belong to a company');
+    }
+    filter.companyId = new Types.ObjectId(user.companyId);
   }
   if (query.q) {
     const pattern = new RegExp(escapeRegex(query.q), 'i');
@@ -148,6 +159,10 @@ export async function updateOffer(
   const updates: Partial<Offer> = {};
   if (input.title !== undefined) {
     updates.title = input.title;
+    await ApplicationModel.updateMany(
+      { offerId: offer._id },
+      { $set: { offerTitle: input.title } },
+    ).exec();
   }
   if (input.field !== undefined) {
     updates.field = input.field;

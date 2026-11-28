@@ -25,6 +25,9 @@ describe('applications', () => {
     expect(created.status).toBe(201);
     expect(created.body.studentId).toBe(actors.student.user.id);
     expect(created.body.companyId).toBe(actors.companyA.id);
+    expect(created.body.offerTitle).toBe(sampleOffer.title);
+    expect(created.body.companyName).toBe(actors.companyA.name);
+    expect(created.body.studentFullName).toBe('Test User');
     expect(created.body.status).toBe('applied');
     expect(created.body).not.toHaveProperty('role');
 

@@ -35,6 +35,7 @@ const offerSchema = new Schema<Offer>(
 );
 
 offerSchema.index({ field: 1, city: 1, status: 1 });
+offerSchema.index({ durationMonths: 1 });
 offerSchema.index({ createdAt: -1 });
 offerSchema.index({ companyId: 1, status: 1 });
 offerSchema.index({ title: 'text', description: 'text', companyName: 'text' });

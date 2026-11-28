@@ -6,9 +6,9 @@ import { readValidated } from '../../shared/validate';
 import * as service from './offers.service';
 import { createOfferSchema, listOffersQuerySchema, offerIdParamsSchema, updateOfferSchema } from './schema';
 
-export const list: RequestHandler = asyncHandler(async (_req, res) => {
+export const list: RequestHandler = asyncHandler(async (req, res) => {
   const query = readValidated<z.infer<typeof listOffersQuerySchema>>(res, 'query');
-  res.json(await service.listOffers(query));
+  res.json(await service.listOffers(query, currentUser(req)));
 });
 
 export const detail: RequestHandler = asyncHandler(async (_req, res) => {

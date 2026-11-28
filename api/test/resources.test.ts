@@ -65,16 +65,19 @@ async function createOffer(
 async function setupActors() {
   const student = await registerUser({ email: 'student@test.local' });
   const recruiter = await registerUser({ email: 'recruiter@test.local' });
+  const recruiterB = await registerUser({ email: 'recruiter-b@test.local' });
   const coordinator = await registerUser({ email: 'coordinator@test.local' });
 
   await promote(recruiter.user.id, 'recruiter');
+  await promote(recruiterB.user.id, 'recruiter');
   await promote(coordinator.user.id, 'coordinator');
 
   const companyA = await createCompany(coordinator.accessToken, 'Company A', 'Paris');
   const companyB = await createCompany(coordinator.accessToken, 'Company B', 'Lyon');
   await promote(recruiter.user.id, 'recruiter', companyA.id);
+  await promote(recruiterB.user.id, 'recruiter', companyB.id);
 
-  return { student, recruiter, coordinator, companyA, companyB };
+  return { student, recruiter, recruiterB, coordinator, companyA, companyB };
 }
 
 async function createDemoOffers(recruiter: AuthResponse, otherCompanyId: string): Promise<OfferRecord[]> {
@@ -161,7 +164,7 @@ describe('companies', () => {
 
 describe('offers', () => {
   it('supports pagination, filters, search, sorting and detail', async () => {
-    const { student, recruiter, companyA } = await setupActors();
+    const { student, recruiter, recruiterB, companyA } = await setupActors();
     await createDemoOffers(recruiter, companyA.id);
     const token = authHeader(student.accessToken);
 
@@ -181,6 +184,21 @@ describe('offers', () => {
 
     const byField = await api().get('/api/v1/offers?field=Mobile').set('Authorization', token);
     expect(byField.body.total).toBe(1);
+
+    const byDuration = await api().get('/api/v1/offers?durationMonths=12').set('Authorization', token);
+    expect(byDuration.status).toBe(200);
+    expect(byDuration.body.total).toBe(1);
+    expect(byDuration.body.items[0].title).toBe('Alternance data analyst');
+
+    const byMine = await api().get('/api/v1/offers?mine=1').set('Authorization', authHeader(recruiter.accessToken));
+    expect(byMine.status).toBe(200);
+    expect(byMine.body.total).toBe(3);
+
+    const mineOtherCompany = await api()
+      .get('/api/v1/offers?mine=1')
+      .set('Authorization', authHeader(recruiterB.accessToken));
+    expect(mineOtherCompany.status).toBe(200);
+    expect(mineOtherCompany.body.total).toBe(0);
 
     const byStatus = await api().get('/api/v1/offers?status=closed').set('Authorization', token);
     expect(byStatus.body.total).toBe(0);

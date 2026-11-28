@@ -4,6 +4,7 @@ import { apiError, isDuplicateKeyError } from '../../shared/errors';
 import { paginate, type Page } from '../../shared/pagination';
 import { OfferModel } from '../offers/offer.model';
 import { UploadModel } from '../uploads/upload.model';
+import { UserModel } from '../users/user.model';
 import {
   ApplicationModel,
   toApplicationDto,
@@ -93,11 +94,20 @@ export async function createApplication(input: CreateApplicationInput, user: Aut
     throw apiError('CONFLICT', 'You already applied to this offer');
   }
 
+  const student = await UserModel.findById(user.id).lean().exec();
+
+  if (!student) {
+    throw apiError('UNAUTHORIZED', 'Account not found');
+  }
+
   try {
     const application = await ApplicationModel.create({
       offerId: new Types.ObjectId(input.offerId),
       companyId: offer.companyId,
       studentId: new Types.ObjectId(user.id),
+      offerTitle: offer.title,
+      companyName: offer.companyName,
+      studentFullName: (student as unknown as { fullName: string }).fullName,
       cvUrl,
       cvKey: input.cvKey,
       coverLetter: input.coverLetter,

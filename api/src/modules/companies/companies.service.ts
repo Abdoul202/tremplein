@@ -2,6 +2,7 @@ import { Types, type FilterQuery } from 'mongoose';
 import { apiError, isDuplicateKeyError } from '../../shared/errors';
 import { escapeRegex, paginate, type Page } from '../../shared/pagination';
 import { OfferModel } from '../offers/offer.model';
+import { ApplicationModel } from '../applications/application.model';
 import { CompanyModel, toCompanyDto, type Company, type CompanyDto } from './company.model';
 
 export interface ListCompaniesQuery {
@@ -89,6 +90,7 @@ export async function updateCompany(id: string, input: UpdateCompanyInput): Prom
 
     if (input.name !== undefined) {
       await OfferModel.updateMany({ companyId: company._id }, { $set: { companyName: input.name } }).exec();
+      await ApplicationModel.updateMany({ companyId: company._id }, { $set: { companyName: input.name } }).exec();
     }
 
     return toCompanyDto(company as unknown as Company);

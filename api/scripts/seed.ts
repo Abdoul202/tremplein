@@ -1,3 +1,6 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
 import mongoose from 'mongoose';
 import { env } from '../src/config/env';
 import { hashPassword } from '../src/shared/password';
@@ -5,6 +8,7 @@ import { ApplicationModel } from '../src/modules/applications/application.model'
 import { CompanyModel } from '../src/modules/companies/company.model';
 import { InterviewModel } from '../src/modules/interviews/interview.model';
 import { OfferModel } from '../src/modules/offers/offer.model';
+import { UploadModel } from '../src/modules/uploads/upload.model';
 import { UserModel } from '../src/modules/users/user.model';
 
 const demoPassword = 'Demo1234!';
@@ -139,8 +143,10 @@ async function main(): Promise<void> {
           offerId: offer._id,
           companyId: offer.companyId,
           studentId: student._id,
+          offerTitle: offer.title,
+          companyName: offer.companyName,
+          studentFullName: student.fullName,
           cvUrl: 'https://example.interntrack.test/cv/demo-student.pdf',
-          cvKey: 'cv/demo-student.pdf',
           coverLetter: demo.coverLetter,
           status: demo.status,
         },
@@ -154,6 +160,43 @@ async function main(): Promise<void> {
     if (application) {
       applications.push(application);
     }
+  }
+
+  // Store a real demo CV (PDF + upload metadata) so the mobile CV viewer works on seeded data.
+  const firstApplication = applications[0];
+
+  if (firstApplication) {
+    const uploadRoot = env.uploadDir ? path.resolve(env.uploadDir) : path.join(process.cwd(), 'uploads');
+    const cvKey = `${String(student._id)}/7d1a7c26-8f2e-4a5b-9c3d-2e6f1a0b9c8d.pdf`;
+    const cvPath = path.join(uploadRoot, cvKey);
+
+    if (!existsSync(cvPath)) {
+      await mkdir(path.dirname(cvPath), { recursive: true });
+      await writeFile(
+        cvPath,
+        Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n', 'utf8'),
+      );
+    }
+
+    await UploadModel.updateOne(
+      { key: cvKey },
+      {
+        $setOnInsert: {
+          key: cvKey,
+          ownerId: student._id,
+          mime: 'application/pdf',
+          size: statSync(cvPath).size,
+          status: 'completed',
+          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+        },
+      },
+      { upsert: true },
+    ).exec();
+
+    await ApplicationModel.updateOne(
+      { _id: firstApplication._id },
+      { $set: { cvKey, cvUrl: `/api/v1/uploads/cv/${cvKey}` } },
+    ).exec();
   }
 
   let interviews = 0;
