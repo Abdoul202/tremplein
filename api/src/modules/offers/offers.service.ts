@@ -124,6 +124,18 @@ function assertOfferOwner(user: AuthUser, offer: Offer): void {
   }
 }
 
+function assertRecruiterStatusGate(user: AuthUser, offer: Offer, nextStatus?: Offer['status']): void {
+  if (user.role !== 'recruiter' || nextStatus === undefined) {
+    return;
+  }
+
+  const canClose = nextStatus === 'closed' && (offer.status === 'published' || offer.status === 'validated');
+
+  if (!canClose) {
+    throw apiError('FORBIDDEN', 'Recruiters can only close a published or validated offer');
+  }
+}
+
 export async function updateOffer(
   id: string,
   input: UpdateOfferInput,
@@ -131,6 +143,7 @@ export async function updateOffer(
 ): Promise<OfferDto> {
   const offer = await findOffer(id);
   assertOfferOwner(user, offer);
+  assertRecruiterStatusGate(user, offer, input.status);
 
   const updates: Partial<Offer> = {};
   if (input.title !== undefined) {

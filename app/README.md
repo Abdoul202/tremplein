@@ -93,4 +93,4 @@ test/
 
 ## Comptes de démonstration
 
-Voir `../api/README.md` (mot de passe `Demo12345!` après `npm run seed` dans `api/`). L’upload PDF produit un `cvKey` ; le champ `cvUrl` texte reste accepté comme solution de repli.
+Voir `../api/README.md` (mot de passe `Demo1234!` après `npm run seed` dans `api/`). L’upload PDF produit un `cvKey` ; le champ `cvUrl` texte reste accepté comme solution de repli.

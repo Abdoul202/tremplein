@@ -93,6 +93,44 @@ describe('offer and company updates', () => {
     expect(repeated.status).toBe(409);
   });
 
+  it('lets recruiters only close their offers while coordinators manage any status', async () => {
+    const actors = await setupActors('offer-status-gate');
+    const offer = await createOffer(actors.recruiter.accessToken, sampleOffer);
+
+    const selfValidate = await api()
+      .patch(`/api/v1/offers/${offer.id}`)
+      .set('Authorization', authHeader(actors.recruiter.accessToken))
+      .send({ status: 'validated' });
+    expect(selfValidate.status).toBe(403);
+    expect(selfValidate.body.error.code).toBe('FORBIDDEN');
+
+    const republish = await api()
+      .patch(`/api/v1/offers/${offer.id}`)
+      .set('Authorization', authHeader(actors.recruiter.accessToken))
+      .send({ status: 'published' });
+    expect(republish.status).toBe(403);
+
+    const closed = await api()
+      .patch(`/api/v1/offers/${offer.id}`)
+      .set('Authorization', authHeader(actors.recruiter.accessToken))
+      .send({ status: 'closed' });
+    expect(closed.status).toBe(200);
+    expect(closed.body.status).toBe('closed');
+
+    const reopen = await api()
+      .patch(`/api/v1/offers/${offer.id}`)
+      .set('Authorization', authHeader(actors.recruiter.accessToken))
+      .send({ status: 'published' });
+    expect(reopen.status).toBe(403);
+
+    const coordinatorReopen = await api()
+      .patch(`/api/v1/offers/${offer.id}`)
+      .set('Authorization', authHeader(actors.coordinator.accessToken))
+      .send({ status: 'published' });
+    expect(coordinatorReopen.status).toBe(200);
+    expect(coordinatorReopen.body.status).toBe('published');
+  });
+
   it('updates companies only for coordinators and refreshes offer company names', async () => {
     const actors = await setupActors('company-update');
     const offer = await createOffer(actors.recruiter.accessToken, sampleOffer);

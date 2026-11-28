@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../auth/domain/entities/auth_user.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../domain/entities/offer.dart';
 import '../cubit/offer_detail_cubit.dart';
 import '../cubit/offer_detail_state.dart';
 
@@ -23,6 +26,9 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final role = context.select<AuthBloc, UserRole?>(
+      (bloc) => bloc.state.user?.role,
+    );
     return BlocBuilder<OfferDetailCubit, OfferDetailState>(
       builder: (context, state) {
         switch (state.status) {
@@ -62,6 +68,10 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
             if (offer == null) {
               return const Center(child: Text('Offre indisponible.'));
             }
+            final canApply =
+                role == UserRole.student &&
+                (offer.status == OfferStatus.published ||
+                    offer.status == OfferStatus.validated);
             return Scaffold(
               appBar: AppBar(title: Text(offer.title)),
               body: ListView(
@@ -81,6 +91,15 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
                       Chip(label: Text(offer.status.label)),
                     ],
                   ),
+                  if (canApply) ...[
+                    const SizedBox(height: 24),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          context.go('/applications/apply/${offer.id}'),
+                      icon: const Icon(Icons.upload_file_outlined),
+                      label: const Text('Postuler avec mon CV'),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   Text(
                     'Description',
