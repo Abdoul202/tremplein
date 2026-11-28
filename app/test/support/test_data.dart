@@ -14,7 +14,7 @@ Offer testOffer({String id = 'offer-1', String title = 'Stage Flutter'}) {
   return Offer(
     id: id,
     companyId: 'company-1',
-    companyName: 'InternTrack Demo',
+    companyName: 'Tremplin Demo',
     title: title,
     field: 'Informatique',
     city: 'Paris',

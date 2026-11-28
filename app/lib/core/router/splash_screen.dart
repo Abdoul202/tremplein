@@ -12,7 +12,7 @@ class SplashScreen extends StatelessWidget {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 24),
-            Text('Chargement d’InternTrack…'),
+            Text('Chargement de Tremplin…'),
           ],
         ),
       ),

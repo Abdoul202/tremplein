@@ -21,13 +21,13 @@ Future<void> main() async {
   runApp(
     BlocProvider.value(
       value: authBloc,
-      child: InternTrackApp(router: appRouter.router),
+      child: TremplinApp(router: appRouter.router),
     ),
   );
 }
 
-class InternTrackApp extends StatelessWidget {
-  const InternTrackApp({required this.router, super.key});
+class TremplinApp extends StatelessWidget {
+  const TremplinApp({required this.router, super.key});
 
   final GoRouter router;
 

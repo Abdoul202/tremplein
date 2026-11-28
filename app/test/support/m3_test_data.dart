@@ -15,7 +15,7 @@ Application testApplication({
     companyId: 'company-1',
     studentId: 'student-1',
     offerTitle: 'Stage Flutter',
-    companyName: 'InternTrack Demo',
+    companyName: 'Tremplin Demo',
     studentFullName: 'Camille Dupont',
     cvUrl: 'https://example.com/cv.pdf',
     coverLetter: 'Lettre de motivation',

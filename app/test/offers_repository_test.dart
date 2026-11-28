@@ -37,7 +37,7 @@ void main() {
     return OfferModel(
       id: id,
       companyId: 'company-1',
-      companyName: 'InternTrack Demo',
+      companyName: 'Tremplin Demo',
       title: 'Stage Flutter',
       field: 'Informatique',
       city: 'Paris',

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const String appTitle = 'InternTrack';
+  static const String appTitle = 'Tremplin';
   static const Locale locale = Locale('fr', 'FR');
   static const Duration debounceDuration = Duration(milliseconds: 350);
 

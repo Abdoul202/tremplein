@@ -1,11 +1,11 @@
-# InternTrack — application Flutter (M3 + M4)
+# Tremplin — application Flutter (M3 + M4)
 
-Application Flutter Android (structure feature-first) pour InternTrack. L’interface est en français. Le socle M2 est conservé : authentification JWT avec refresh concurrencé, offres en cache-then-network, navigation déclarative et états chargement/vide/erreur/contenu.
+Application Flutter Android (structure feature-first) pour Tremplin. L’interface est en français. Le socle M2 est conservé : authentification JWT avec refresh concurrencé, offres en cache-then-network, navigation déclarative et états chargement/vide/erreur/contenu.
 
 ## Prérequis
 
 - Flutter stable (validé avec Flutter 3.38.6 / Dart 3.10.7)
-- API InternTrack démarrée sur le port 3000 (voir `../api/README.md`)
+- API Tremplin démarrée sur le port 3000 (voir `../api/README.md`)
 
 ## Lancer l’application
 
