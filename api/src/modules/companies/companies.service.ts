@@ -1,0 +1,60 @@
+import { Types, type FilterQuery } from 'mongoose';
+import { apiError, isDuplicateKeyError } from '../../shared/errors';
+import { escapeRegex, paginate, type Page } from '../../shared/pagination';
+import { CompanyModel, toCompanyDto, type Company, type CompanyDto } from './company.model';
+
+export interface ListCompaniesQuery {
+  page: number;
+  limit: number;
+  city?: string;
+  q?: string;
+}
+
+export interface CreateCompanyInput {
+  name: string;
+  city: string;
+  description?: string;
+}
+
+export async function listCompanies(query: ListCompaniesQuery): Promise<Page<CompanyDto>> {
+  const filter: FilterQuery<Company> = {};
+
+  if (query.city) {
+    filter.city = new RegExp(`^${escapeRegex(query.city)}$`, 'i');
+  }
+  if (query.q) {
+    const pattern = new RegExp(escapeRegex(query.q), 'i');
+    filter.$or = [{ name: pattern }, { description: pattern }];
+  }
+
+  const result = await paginate(CompanyModel, filter, query.page, query.limit);
+  return { ...result, items: result.items.map(toCompanyDto) };
+}
+
+export async function getCompany(id: string): Promise<CompanyDto> {
+  const company = await CompanyModel.findById(id).lean().exec();
+
+  if (!company) {
+    throw apiError('NOT_FOUND', 'Company not found');
+  }
+
+  return toCompanyDto(company as unknown as Company);
+}
+
+export async function createCompany(input: CreateCompanyInput, coordinatorId: string): Promise<CompanyDto> {
+  try {
+    const company = await CompanyModel.create({
+      name: input.name,
+      city: input.city,
+      description: input.description,
+      recruiterIds: [],
+      createdBy: new Types.ObjectId(coordinatorId),
+    });
+    return toCompanyDto(company);
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      throw apiError('CONFLICT', 'Company name is already used');
+    }
+    throw error;
+  }
+}

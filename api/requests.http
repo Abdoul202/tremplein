@@ -1,0 +1,84 @@
+@baseUrl = http://localhost:3000/api/v1
+@accessToken = REPLACE_WITH_ACCESS_TOKEN
+@refreshToken = REPLACE_WITH_REFRESH_TOKEN
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "password": "Test12345!",
+  "fullName": "Demo Student"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "password": "Test12345!"
+}
+
+### Refresh
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Me
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Create company (coordinator)
+POST {{baseUrl}}/companies
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Example Company",
+  "city": "Paris",
+  "description": "Demo company"
+}
+
+### List companies
+GET {{baseUrl}}/companies?page=1&limit=20&city=Paris
+Authorization: Bearer {{accessToken}}
+
+### Company detail
+GET {{baseUrl}}/companies/REPLACE_WITH_COMPANY_ID
+Authorization: Bearer {{accessToken}}
+
+### Create offer (recruiter or coordinator)
+POST {{baseUrl}}/offers
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Stage backend Node.js",
+  "field": "Development",
+  "city": "Paris",
+  "durationMonths": 6,
+  "description": "Backend internship with the API team",
+  "companyId": "REPLACE_WITH_COMPANY_ID"
+}
+
+### List offers
+GET {{baseUrl}}/offers?page=1&limit=20&field=Development&city=Paris&status=published&q=backend&sort=-createdAt
+Authorization: Bearer {{accessToken}}
+
+### Offer detail
+GET {{baseUrl}}/offers/REPLACE_WITH_OFFER_ID
+Authorization: Bearer {{accessToken}}

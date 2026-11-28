@@ -1,0 +1,60 @@
+import '../../../../core/errors/failure.dart';
+import '../../../../core/network/api_exception_mapper.dart';
+import '../../domain/entities/offer.dart';
+import '../../domain/repositories/offers_repository.dart';
+import '../datasources/offers_local_data_source.dart';
+import '../datasources/offers_remote_data_source.dart';
+import '../models/offer_model.dart';
+
+class OffersRepositoryImpl implements OffersRepository {
+  const OffersRepositoryImpl({
+    required OffersRemoteDataSource remoteDataSource,
+    required OffersLocalDataSource localDataSource,
+  }) : _remote = remoteDataSource,
+       _local = localDataSource;
+
+  final OffersRemoteDataSource _remote;
+  final OffersLocalDataSource _local;
+
+  @override
+  Stream<OfferLoadResult> watchOffers({required String query}) async* {
+    final normalizedQuery = query.trim();
+
+    try {
+      final cached = await _local.getOffers(normalizedQuery);
+      yield OfferLoadResult(offers: cached, fromCache: true);
+    } catch (_) {
+      yield const OfferLoadResult(offers: <Offer>[], fromCache: true);
+    }
+
+    try {
+      final remote = await _remote.getOffers(query: normalizedQuery);
+      await _cacheQuietly(normalizedQuery, remote);
+      yield OfferLoadResult(offers: remote, fromCache: false);
+    } catch (error) {
+      yield OfferLoadResult(
+        offers: const <Offer>[],
+        fromCache: false,
+        failure: FailureMapper.fromError(error),
+      );
+    }
+  }
+
+  @override
+  Future<Result<Offer>> getOfferById(String id) async {
+    try {
+      final offer = await _remote.getOfferById(id);
+      return Success<Offer>(offer);
+    } catch (error) {
+      return FailureResult<Offer>(FailureMapper.fromError(error));
+    }
+  }
+
+  Future<void> _cacheQuietly(String query, List<OfferModel> offers) async {
+    try {
+      await _local.cacheOffers(query, offers);
+    } catch (_) {
+      return;
+    }
+  }
+}
