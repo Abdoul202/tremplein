@@ -10,6 +10,23 @@ import { MAX_UPLOAD_BYTES } from './schema';
 import { createUploadSignature, verifyUploadSignature } from './signature';
 import { UploadModel, type Upload } from './upload.model';
 
+function usesMongoStorage(): boolean {
+  return env.storageDriver === 'mongo';
+}
+
+// Lean documents surface Buffer fields as BSON Binary objects; res.send would
+// JSON-stringify those into base64 instead of streaming raw bytes.
+function toBuffer(value: unknown): Buffer {
+  if (Buffer.isBuffer(value)) {
+    return value;
+  }
+  const binary = value as { buffer?: Uint8Array | ArrayBuffer };
+  if (binary?.buffer) {
+    return Buffer.from(binary.buffer as Uint8Array);
+  }
+  return Buffer.from(value as Uint8Array);
+}
+
 const SIGNED_URL_TTL_SECONDS = 15 * 60;
 const PDF_CONTENT_TYPE = 'application/pdf';
 
@@ -119,7 +136,12 @@ export async function completeUpload(
 
   const claimed = (await UploadModel.findOneAndUpdate(
     { key, status: 'pending' },
-    { $set: { status: 'completed' } },
+    {
+      $set: {
+        status: 'completed',
+        ...(usesMongoStorage() ? { data: body } : {}),
+      },
+    },
     { new: true },
   )
     .lean()
@@ -129,9 +151,11 @@ export async function completeUpload(
     throw apiError('CONFLICT', 'CV upload URL has already been used');
   }
 
-  const filePath = resolveUploadPath(key);
-  await mkdir(path.dirname(filePath), { recursive: true });
-  await writeFile(filePath, body);
+  if (!usesMongoStorage()) {
+    const filePath = resolveUploadPath(key);
+    await mkdir(path.dirname(filePath), { recursive: true });
+    await writeFile(filePath, body);
+  }
 
   return { key, status: 'completed' };
 }
@@ -161,6 +185,18 @@ export async function downloadCv(key: string, user: AuthUser): Promise<Downloade
 
   if (!isAuthorized) {
     throw apiError('FORBIDDEN', 'You cannot access this CV file');
+  }
+
+  if (usesMongoStorage()) {
+    const stored = (await UploadModel.findOne({ key }).lean().exec()) as unknown as (Upload & {
+      data?: unknown;
+    }) | null;
+
+    if (!stored?.data) {
+      throw apiError('NOT_FOUND', 'CV file not found');
+    }
+
+    return { body: toBuffer(stored.data), fileName: key.slice(key.lastIndexOf('/') + 1) };
   }
 
   const filePath = resolveUploadPath(key);

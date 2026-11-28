@@ -12,6 +12,7 @@ export interface Upload {
   size: number;
   status: UploadStatus;
   expiresAt: Date;
+  data?: Buffer;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,6 +25,7 @@ const uploadSchema = new Schema<Upload>(
     size: { type: Number, required: true },
     status: { type: String, enum: UPLOAD_STATUSES, required: true, default: 'pending' },
     expiresAt: { type: Date, required: true },
+    data: { type: Buffer },
   },
   { timestamps: true },
 );

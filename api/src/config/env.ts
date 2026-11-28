@@ -12,6 +12,7 @@ const envSchema = z.object({
   REFRESH_TTL: z.string().min(1).default('7d'),
   UPLOAD_SIGNING_SECRET: z.string().min(32).optional(),
   UPLOAD_DIR: z.string().min(1).optional(),
+  STORAGE_DRIVER: z.enum(['disk', 'mongo']).default('disk'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -36,4 +37,5 @@ export const env = Object.freeze({
   refreshTtl: values.REFRESH_TTL,
   uploadSigningSecret: values.UPLOAD_SIGNING_SECRET,
   uploadDir: values.UPLOAD_DIR,
+  storageDriver: values.STORAGE_DRIVER,
 });
