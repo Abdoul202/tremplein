@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../domain/entities/offer_filters.dart';
 import '../models/offer_model.dart';
 
 class OffersRemoteDataSource {
@@ -9,12 +10,21 @@ class OffersRemoteDataSource {
 
   const OffersRemoteDataSource(this._dio);
 
-  Future<List<OfferModel>> getOffers({required String query}) async {
+  Future<List<OfferModel>> getOffers({
+    required String query,
+    OfferFilters filters = const OfferFilters(),
+  }) async {
     final parameters = <String, dynamic>{
       'page': 1,
       'limit': 50,
       'sort': '-createdAt',
       if (query.isNotEmpty) 'q': query,
+      if (filters.field != null && filters.field!.isNotEmpty)
+        'field': filters.field,
+      if (filters.city != null && filters.city!.isNotEmpty)
+        'city': filters.city,
+      if (filters.durationMonths != null)
+        'durationMonths': filters.durationMonths,
     };
     final response = await _dio.get<Map<String, dynamic>>(
       _offersPath,

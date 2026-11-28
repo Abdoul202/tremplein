@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_exception_mapper.dart';
 import '../../domain/entities/offer.dart';
+import '../../domain/entities/offer_filters.dart';
 import '../../domain/repositories/offers_repository.dart';
 import 'offer_list_event.dart';
 import 'offer_list_state.dart';
@@ -124,6 +125,7 @@ class OfferListBloc extends Bloc<OfferListEvent, OfferListState> {
       _onSearchChanged,
       transformer: _debouncedSearch(debounceDuration),
     );
+    on<OfferListFiltersChanged>(_onFiltersChanged);
   }
 
   final OffersRepository _repository;
@@ -133,35 +135,48 @@ class OfferListBloc extends Bloc<OfferListEvent, OfferListState> {
     OfferListStarted event,
     Emitter<OfferListState> emit,
   ) async {
-    await _load(state.query, emit);
+    await _load(state.query, emit, state.filters);
   }
 
   Future<void> _onRefreshed(
     OfferListRefreshed event,
     Emitter<OfferListState> emit,
   ) async {
-    await _load(state.query, emit);
+    await _load(state.query, emit, state.filters);
   }
 
   Future<void> _onSearchChanged(
     SearchChanged event,
     Emitter<OfferListState> emit,
   ) async {
-    await _load(event.query.trim(), emit);
+    await _load(event.query.trim(), emit, state.filters);
   }
 
-  Future<void> _load(String query, Emitter<OfferListState> emit) async {
+  Future<void> _onFiltersChanged(
+    OfferListFiltersChanged event,
+    Emitter<OfferListState> emit,
+  ) async {
+    await _load(state.query, emit, event.filters, updateFilters: true);
+  }
+
+  Future<void> _load(
+    String query,
+    Emitter<OfferListState> emit,
+    OfferFilters filters, {
+    bool updateFilters = false,
+  }) async {
     emit(
       state.copyWith(
         status: OfferListStatus.loading,
         query: query,
+        filters: updateFilters ? filters : null,
         offers: const <Offer>[],
         clearFailure: true,
         fromCache: false,
       ),
     );
     await emit.forEach<OfferLoadResult>(
-      _repository.watchOffers(query: query),
+      _repository.watchOffers(query: query, filters: filters),
       onData: (result) => _mapLoadResult(result, query),
       onError: (Object error, StackTrace stackTrace) => state.copyWith(
         status: OfferListStatus.error,

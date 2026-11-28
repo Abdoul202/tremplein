@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/offer.dart';
+import '../../domain/entities/offer_filters.dart';
 import '../bloc/offer_list_bloc.dart';
 import '../bloc/offer_list_event.dart';
 import '../bloc/offer_list_state.dart';
@@ -16,11 +17,108 @@ class OfferListScreen extends StatefulWidget {
 
 class _OfferListScreenState extends State<OfferListScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _fieldController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  int? _durationMonths;
+
+  static const List<int> _durationOptions = <int>[1, 2, 3, 4, 6, 9, 12, 24];
 
   @override
   void dispose() {
     _searchController.dispose();
+    _fieldController.dispose();
+    _cityController.dispose();
     super.dispose();
+  }
+
+  void _applyFilters() {
+    context.read<OfferListBloc>().add(
+      OfferListFiltersChanged(
+        OfferFilters(
+          field: _fieldController.text.trim(),
+          city: _cityController.text.trim(),
+          durationMonths: _durationMonths,
+        ),
+      ),
+    );
+  }
+
+  void _clearFilters() {
+    _fieldController.clear();
+    _cityController.clear();
+    setState(() => _durationMonths = null);
+    context.read<OfferListBloc>().add(
+      const OfferListFiltersChanged(OfferFilters()),
+    );
+  }
+
+  Widget _filtersPanel() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
+        title: Text(
+          'Filtres (domaine, ville, durée)',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        leading: const Icon(Icons.filter_list),
+        children: [
+          TextField(
+            controller: _fieldController,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _applyFilters(),
+            decoration: InputDecoration(
+              labelText: 'Domaine',
+              hintText: 'Ex. Informatique',
+              suffixIcon: IconButton(
+                icon: const Icon(Icons.check),
+                tooltip: 'Appliquer les filtres',
+                onPressed: _applyFilters,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _cityController,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _applyFilters(),
+            decoration: const InputDecoration(
+              labelText: 'Ville',
+              hintText: 'Ex. Paris',
+            ),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<int?>(
+            initialValue: _durationMonths,
+            decoration: const InputDecoration(labelText: 'Durée'),
+            items: [
+              const DropdownMenuItem<int?>(
+                value: null,
+                child: Text('Toutes les durées'),
+              ),
+              for (final months in _durationOptions)
+                DropdownMenuItem<int?>(
+                  value: months,
+                  child: Text('$months mois'),
+                ),
+            ],
+            onChanged: (value) {
+              setState(() => _durationMonths = value);
+              _applyFilters();
+            },
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _clearFilters,
+              icon: const Icon(Icons.clear_all),
+              label: const Text('Réinitialiser'),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _retry() {
@@ -58,6 +156,7 @@ class _OfferListScreenState extends State<OfferListScreen> {
             },
           ),
         ),
+        _filtersPanel(),
         Expanded(
           child: BlocBuilder<OfferListBloc, OfferListState>(
             builder: (context, state) {

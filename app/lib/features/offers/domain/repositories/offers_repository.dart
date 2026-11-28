@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/errors/failure.dart';
 import '../entities/offer.dart';
+import '../entities/offer_filters.dart';
 
 class OfferLoadResult extends Equatable {
   const OfferLoadResult({
@@ -19,7 +20,10 @@ class OfferLoadResult extends Equatable {
 }
 
 abstract interface class OffersRepository {
-  Stream<OfferLoadResult> watchOffers({required String query});
+  Stream<OfferLoadResult> watchOffers({
+    required String query,
+    OfferFilters filters,
+  });
 
   Future<Result<Offer>> getOfferById(String id);
 }

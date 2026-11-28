@@ -1,6 +1,7 @@
 import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_exception_mapper.dart';
 import '../../domain/entities/offer.dart';
+import '../../domain/entities/offer_filters.dart';
 import '../../domain/repositories/offers_repository.dart';
 import '../datasources/offers_local_data_source.dart';
 import '../datasources/offers_remote_data_source.dart';
@@ -17,19 +18,29 @@ class OffersRepositoryImpl implements OffersRepository {
   final OffersLocalDataSource _local;
 
   @override
-  Stream<OfferLoadResult> watchOffers({required String query}) async* {
+  Stream<OfferLoadResult> watchOffers({
+    required String query,
+    OfferFilters filters = const OfferFilters(),
+  }) async* {
     final normalizedQuery = query.trim();
+    final cacheKey = [
+      normalizedQuery,
+      filters.cacheKey,
+    ].where((part) => part.isNotEmpty).join('|');
 
     try {
-      final cached = await _local.getOffers(normalizedQuery);
+      final cached = await _local.getOffers(cacheKey);
       yield OfferLoadResult(offers: cached, fromCache: true);
     } catch (_) {
       yield const OfferLoadResult(offers: <Offer>[], fromCache: true);
     }
 
     try {
-      final remote = await _remote.getOffers(query: normalizedQuery);
-      await _cacheQuietly(normalizedQuery, remote);
+      final remote = await _remote.getOffers(
+        query: normalizedQuery,
+        filters: filters,
+      );
+      await _cacheQuietly(cacheKey, remote);
       yield OfferLoadResult(offers: remote, fromCache: false);
     } catch (error) {
       yield OfferLoadResult(
