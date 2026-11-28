@@ -29,6 +29,12 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3000/api/v1
 
 ## Fonctionnalités M4
 
+- **Inscription recruteur** : choix Étudiant/Recruteur à l'inscription ; le recruteur saisit le nom de son entreprise, créée et rattachée automatiquement (`accountType`, `companyName`). 409 si le nom existe déjà — dans ce cas le coordinateur la rattache via la console web.
+- **Gestion des offres recruteur** : écran « Mes offres » (`/recruiter/offers`, accessible depuis le pipeline), publication d'une offre (`/recruiter/offers/new` → `POST /offers`) et clôture (`PATCH /offers/:id` limité à `status: closed` par l'API).
+- **Filtres d'offres** : panneau de filtres au-dessus de la liste — domaine, ville et durée (`GET /offers` avec `field`, `city`, `durationMonths`), combiné à la recherche textuelle débouncée et au cache par clé de filtres.
+- **Consultation du CV** : la ligne CV du détail d'une candidature est cliquable quand la candidature porte un `cvKey` ; l'app télécharge le PDF authentifié (`GET /uploads/cv/:key`) dans le cache de l'application et l'ouvre avec `open_filex`.
+- **Noms réels** : les listes affichent le titre de l'offre, l'entreprise et le nom de l'étudiant (champs dénormalisés par l'API), plus d'identifiants bruts.
+
 - Upload de CV étudiant : sélection d’un PDF de 5 Mo maximum, signature via `POST /uploads/cv/sign`, `PUT` octets bruts avec `Content-Type: application/pdf` sur l’URL signée, puis transmission de `cvKey` à `POST /applications`.
 - L’URL signée est utilisée telle quelle, y compris `expires` et `signature` dans la query string ; le `http.Client` brut évite toute réécriture par Dio.
 - Le formulaire d’application affiche le nom du fichier, la signature, la progression du `PUT`, le succès (`url`, `key`) et les erreurs (type, taille, 403, 413, 415, 422). Le champ `cvUrl` texte reste disponible comme solution de repli.
@@ -65,6 +71,9 @@ lib/
     upload/{domain,data,presentation}
   main.dart
 test/
+  applications_repository_impl_test.dart
+  my_offers_bloc_test.dart
+  offer_form_cubit_test.dart
   auth_bloc_test.dart
   offer_list_bloc_test.dart
   offer_detail_cubit_test.dart

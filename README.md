@@ -39,7 +39,12 @@ Voir les sections `api/README.md` et `app/README.md` (objectif : moins de dix mi
 
 Créés par `npm run seed` dans `api/` (rôles `student`, `recruiter`, `coordinator`).
 
+## Console coordinateur web
+
+L'API sert une console d'administration server-rendered sur `/admin` (page de connexion, tableau de bord, validation/clôture/suppression des offres, gestion des entreprises, rattachement des recruteurs, candidatures). Voir `api/README.md`.
+
 ## Limites connues
 
-- Le stockage des CV utilise des URLs signées par l'API elle-même ; un backend S3-compatible peut être branché via `STORAGE_DRIVER=s3`.
-- Le déploiement final nécessite les accès Atlas et la plateforme d'hébergement (variables d'environnement, jamais de secrets dans Git).
+- Le stockage des CV utilise des URLs signées par l'API elle-même ; un backend S3-compatible peut être branché plus tard (dette documentée dans le rapport).
+- Le déploiement final nécessite les accès Atlas et la plateforme d'hébergement (variables d'environnement, jamais de secrets dans Git) — Docker Compose + Caddy sont prêts.
+- Le nom du domaine, les liens de release et les identités des membres restent à renseigner avant la soutenance.
