@@ -7,32 +7,82 @@ function esc(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+const FONTS_LINK = `
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">`;
+
 const STYLES = `
-  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6fb; color: #1c2333; }
-  header { background: #2b4c7e; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 24px; }
-  header a { color: #dce6f7; text-decoration: none; font-weight: 500; }
-  header a:hover { color: #fff; }
+  :root {
+    --bg: #0F172A;
+    --card: #1B2336;
+    --muted: #272F42;
+    --border: #475569;
+    --text: #F8FAFC;
+    --text-muted: #94A3B8;
+    --brand: #7DD3FC;
+    --danger: #EF4444;
+    --ring: #E0F2FE;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Fira Sans', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+  main { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 18px 0 14px; } h2 { font-size: 16px; margin: 22px 0 10px; }
+  a { color: var(--brand); }
+  header {
+    background: rgba(27, 35, 54, 0.85); border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  }
+  header strong { font-size: 17px; letter-spacing: 0.02em; }
+  header a { color: var(--text-muted); text-decoration: none; font-weight: 500; padding: 6px 4px; border-bottom: 2px solid transparent; transition: color 150ms ease, border-color 150ms ease; }
+  header a:hover { color: var(--text); }
+  header a[aria-current="page"] { color: var(--brand); border-color: var(--brand); }
   header .spacer { flex: 1; }
-  main { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
-  h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 28px; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e7eaf3; font-size: 14px; }
-  th { background: #eef1f8; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  header .who { color: var(--text-muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { background: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+  tbody tr { transition: background 150ms ease; }
+  tbody tr:hover { background: rgba(148, 163, 184, 0.08); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num, .num { font-family: 'Fira Code', monospace; font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; border-radius: 10px; }
+  .empty { text-align: center; color: var(--text-muted); padding: 28px 14px; }
   form.inline { display: inline; }
-  button, .btn { background: #2b4c7e; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; }
-  button.danger { background: #b3261e; }
-  button.ghost { background: #eef1f8; color: #2b4c7e; }
-  .card { background: #fff; border-radius: 8px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(16,24,40,.12); margin-bottom: 18px; }
+  button, .btn {
+    font-family: inherit; background: var(--brand); color: #0B1220; border: 0; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
+    transition: filter 150ms ease;
+  }
+  button:hover, .btn:hover { filter: brightness(1.12); }
+  button.danger { background: var(--danger); color: #160B0B; }
+  button.ghost { background: var(--muted); color: var(--text); border: 1px solid var(--border); }
+  button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px;
+  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
   .grid { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-  .stat { background: #fff; border-radius: 8px; padding: 16px 22px; min-width: 150px; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
-  .stat b { display: block; font-size: 26px; margin-top: 4px; }
-  .chip { display: inline-block; background: #eef1f8; color: #2b4c7e; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
-  .flash-ok { background: #e5f3e8; color: #1d5c31; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; }
-  .flash-error { background: #fbe7e5; color: #8f2620; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; }
-  label { display: block; font-size: 13px; margin: 10px 0 4px; }
-  input { padding: 8px 10px; border: 1px solid #c6cede; border-radius: 6px; font-size: 14px; min-width: 240px; }
-  .login-box { max-width: 380px; margin: 80px auto; }
-  .muted { color: #5b6474; font-size: 13px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 22px; min-width: 150px; flex: 1; }
+  .stat .label { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat b { display: block; font-size: 28px; margin-top: 6px; font-family: 'Fira Code', monospace; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; font-family: 'Fira Code', monospace; white-space: nowrap; }
+  .chip-gray  { background: var(--muted); color: #CBD5E1; }
+  .chip-blue  { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; }
+  .chip-green { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
+  .chip-red   { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; }
+  .chip-amber { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+  .chip-violet{ background: rgba(139, 92, 246, 0.18); color: #C4B5FD; }
+  .flash-ok { background: rgba(34, 197, 94, 0.12); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+  .flash-error { background: rgba(239, 68, 68, 0.12); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: var(--text-muted); margin: 12px 0 4px; }
+  input { font-family: inherit; background: var(--muted); color: var(--text); padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; min-width: 240px; }
+  input::placeholder { color: #64748B; }
+  .login-box { max-width: 400px; margin: 72px auto; }
+  .login-box h1 { margin-top: 0; }
+  .muted { color: var(--text-muted); font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 `;
 
 function nav(userName: string, active: string, csrf: string): string {
@@ -49,11 +99,11 @@ function nav(userName: string, active: string, csrf: string): string {
       ${links
         .map(
           ([href, label]) =>
-            `<a href="${href}"${active === href ? ' style="color:#fff;text-decoration:underline"' : ''}>${label}</a>`,
+            `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`,
         )
         .join('')}
       <span class="spacer"></span>
-      <span class="muted" style="color:#dce6f7">${esc(userName)}</span>
+      <span class="who">${esc(userName)}</span>
       <form class="inline" method="post" action="/admin/logout">
         <input type="hidden" name="_csrf" value="${esc(csrf)}">
         <button class="ghost" type="submit">Déconnexion</button>
@@ -81,6 +131,7 @@ export function page(options: PageOptions): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(options.title)} — Tremplin Admin</title>
+  ${FONTS_LINK}
   <style>${STYLES}</style>
 </head>
 <body>
@@ -100,6 +151,7 @@ export function loginPage(csrf: string, error?: string): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Connexion — Tremplin Admin</title>
+  ${FONTS_LINK}
   <style>${STYLES}</style>
 </head>
 <body>
@@ -132,46 +184,70 @@ export interface OfferRow {
   status: string;
 }
 
+const CHIP_TONES: Record<string, string> = {
+  draft: 'gray',
+  published: 'blue',
+  validated: 'green',
+  closed: 'red',
+  applied: 'gray',
+  reviewing: 'amber',
+  interview: 'violet',
+  offer: 'blue',
+  accepted: 'green',
+  rejected: 'red',
+};
+
+export function chip(status: string): string {
+  const tone = CHIP_TONES[status] ?? 'gray';
+  return `<span class="chip chip-${tone}">${esc(status)}</span>`;
+}
+
 export function offersPage(rows: OfferRow[], csrf: string, options: Omit<PageOptions, 'title' | 'active' | 'body'>): string {
   const body = `
     <h1>Offres</h1>
+    <div class="table-wrap">
     <table>
-      <tr><th>Titre</th><th>Entreprise</th><th>Domaine</th><th>Ville</th><th>Durée</th><th>Statut</th><th>Actions</th></tr>
-      ${rows
-        .map((row) => {
-          const actions: string[] = [];
-          if (row.status === 'draft' || row.status === 'published') {
-            actions.push(`
-              <form class="inline" method="post" action="/admin/offers/${esc(row.id)}/validate">
-                <input type="hidden" name="_csrf" value="${esc(csrf)}">
-                <button type="submit">Valider</button>
-              </form>`);
-          }
-          if (row.status === 'published' || row.status === 'validated') {
-            actions.push(`
-              <form class="inline" method="post" action="/admin/offers/${esc(row.id)}/close">
-                <input type="hidden" name="_csrf" value="${esc(csrf)}">
-                <button type="submit">Clôturer</button>
-              </form>`);
-          }
-          actions.push(`
-            <form class="inline" method="post" action="/admin/offers/${esc(row.id)}/delete">
-              <input type="hidden" name="_csrf" value="${esc(csrf)}">
-              <button class="danger" type="submit">Supprimer</button>
-            </form>`);
-          return `
-      <tr>
-        <td>${esc(row.title)}</td>
-        <td>${esc(row.companyName)}</td>
-        <td>${esc(row.field)}</td>
-        <td>${esc(row.city)}</td>
-        <td>${esc(row.durationMonths)} mois</td>
-        <td><span class="chip">${esc(row.status)}</span></td>
-        <td>${actions.join(' ')}</td>
-      </tr>`;
-        })
-        .join('')}
-    </table>`;
+      <tr><th>Titre</th><th>Entreprise</th><th>Domaine</th><th>Ville</th><th class="num">Durée</th><th>Statut</th><th>Actions</th></tr>
+      ${
+        rows.length === 0
+          ? '<tr><td colspan="7" class="empty">Aucune offre pour le moment.</td></tr>'
+          : rows
+              .map((row) => {
+                const actions: string[] = [];
+                if (row.status === 'draft' || row.status === 'published') {
+                  actions.push(`
+                    <form class="inline" method="post" action="/admin/offers/${esc(row.id)}/validate">
+                      <input type="hidden" name="_csrf" value="${esc(csrf)}">
+                      <button type="submit">Valider</button>
+                    </form>`);
+                }
+                if (row.status === 'published' || row.status === 'validated') {
+                  actions.push(`
+                    <form class="inline" method="post" action="/admin/offers/${esc(row.id)}/close">
+                      <input type="hidden" name="_csrf" value="${esc(csrf)}">
+                      <button type="submit">Clôturer</button>
+                    </form>`);
+                }
+                actions.push(`
+                  <form class="inline" method="post" action="/admin/offers/${esc(row.id)}/delete">
+                    <input type="hidden" name="_csrf" value="${esc(csrf)}">
+                    <button class="danger" type="submit">Supprimer</button>
+                  </form>`);
+                return `
+          <tr>
+            <td>${esc(row.title)}</td>
+            <td>${esc(row.companyName)}</td>
+            <td>${esc(row.field)}</td>
+            <td>${esc(row.city)}</td>
+            <td class="num">${esc(row.durationMonths)} mois</td>
+            <td>${chip(row.status)}</td>
+            <td>${actions.join(' ')}</td>
+          </tr>`;
+              })
+              .join('')
+      }
+    </table>
+    </div>`;
 
   return page({ ...options, title: 'Offres', active: '/admin/offers', body });
 }
@@ -203,15 +279,19 @@ export function companiesPage(
         <p><button type="submit">Créer</button></p>
       </form>
     </div>
+    <div class="table-wrap">
     <table>
-      <tr><th>Nom</th><th>Ville</th><th>Recruteurs</th><th>Renommer</th><th>Rattacher un recruteur</th></tr>
-      ${rows
-        .map(
-          (row) => `
+      <tr><th>Nom</th><th>Ville</th><th class="num">Recruteurs</th><th>Renommer</th><th>Rattacher un recruteur</th></tr>
+      ${
+        rows.length === 0
+          ? '<tr><td colspan="5" class="empty">Aucune entreprise — créez la première ci-dessus.</td></tr>'
+          : rows
+              .map(
+                (row) => `
       <tr>
         <td>${esc(row.name)}</td>
         <td>${esc(row.city ?? '—')}</td>
-        <td>${esc(row.recruiters)}</td>
+        <td class="num">${esc(row.recruiters)}</td>
         <td>
           <form class="inline" method="post" action="/admin/companies/${esc(row.id)}/rename">
             <input type="hidden" name="_csrf" value="${esc(csrf)}">
@@ -227,9 +307,11 @@ export function companiesPage(
           </form>
         </td>
       </tr>`,
-        )
-        .join('')}
-    </table>`;
+              )
+              .join('')
+      }
+    </table>
+    </div>`;
 
   return page({ ...options, title: 'Entreprises', active: '/admin/companies', body });
 }
@@ -256,21 +338,27 @@ export function applicationsPage(
 
   const body = `
     <h1>Candidatures <span class="muted">(${total})</span></h1>
+    <div class="table-wrap">
     <table>
       <tr><th>Étudiant</th><th>Offre</th><th>Entreprise</th><th>Statut</th><th>Déposée le</th></tr>
-      ${rows
-        .map(
-          (row) => `
+      ${
+        rows.length === 0
+          ? '<tr><td colspan="5" class="empty">Aucune candidature.</td></tr>'
+          : rows
+              .map(
+                (row) => `
       <tr>
         <td>${esc(row.studentFullName)}</td>
         <td>${esc(row.offerTitle)}</td>
         <td>${esc(row.companyName)}</td>
-        <td><span class="chip">${esc(row.status)}</span></td>
-        <td>${esc(row.createdAt)}</td>
+        <td>${chip(row.status)}</td>
+        <td class="num">${esc(row.createdAt)}</td>
       </tr>`,
-        )
-        .join('')}
+              )
+              .join('')
+      }
     </table>
+    </div>
     <p>${prev} ${next}</p>`;
 
   return page({ ...options, title: 'Candidatures', active: '/admin/applications', body });
@@ -289,9 +377,9 @@ export function dashboardPage(
   const body = `
     <h1>Tableau de bord</h1>
     <div class="grid">
-      <div class="stat">Étudiants<b>${esc(stats.students)}</b></div>
-      <div class="stat">Recruteurs<b>${esc(stats.recruiters)}</b></div>
-      <div class="stat">Entreprises<b>${esc(stats.companies)}</b></div>
+      <div class="stat"><span class="label">Étudiants</span><b>${esc(stats.students)}</b></div>
+      <div class="stat"><span class="label">Recruteurs</span><b>${esc(stats.recruiters)}</b></div>
+      <div class="stat"><span class="label">Entreprises</span><b>${esc(stats.companies)}</b></div>
     </div>
     <div class="card">
       <h2 style="margin-top:0">Offres par statut</h2>
@@ -299,7 +387,7 @@ export function dashboardPage(
         stats.offers.length === 0
           ? '<p class="muted">Aucune offre.</p>'
           : `<div class="grid">${stats.offers
-              .map((s) => `<div class="stat">${esc(s.label)}<b>${esc(s.count)}</b></div>`)
+              .map((s) => `<div class="stat"><span class="label">${chip(s.label)}</span><b>${esc(s.count)}</b></div>`)
               .join('')}</div>`
       }
     </div>
@@ -309,7 +397,7 @@ export function dashboardPage(
         stats.applications.length === 0
           ? '<p class="muted">Aucune candidature.</p>'
           : `<div class="grid">${stats.applications
-              .map((s) => `<div class="stat">${esc(s.label)}<b>${esc(s.count)}</b></div>`)
+              .map((s) => `<div class="stat"><span class="label">${chip(s.label)}</span><b>${esc(s.count)}</b></div>`)
               .join('')}</div>`
       }
     </div>`;
@@ -320,7 +408,7 @@ export function dashboardPage(
 export function errorPage(message: string): string {
   return `<!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>Erreur — Tremplin Admin</title><style>${STYLES}</style></head>
+<head><meta charset="utf-8"><title>Erreur — Tremplin Admin</title>${FONTS_LINK}<style>${STYLES}</style></head>
 <body><main><div class="card"><h1>Action refusée</h1><p>${esc(message)}</p>
 <p><a class="btn" href="/admin">Retour au tableau de bord</a></p></div></main></body>
 </html>`;
