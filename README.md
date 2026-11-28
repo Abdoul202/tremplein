@@ -6,11 +6,11 @@ Application mobile de suivi des stages et offres d'emploi : les entreprises publ
 
 | Membre | Matricule | Rôle |
 | --- | --- | --- |
-| Membre 1 (team lead) | À renseigner | Planning,Issues,Intégration finale |
-| Membre 2 (API lead) | À renseigner | API,Modèle de données,Sécurité,Tests API |
-| Membre 3 (App lead) | À renseigner | Architecture app,Navigation,Core,Revues |
-| Membre 4 (Quality lead) | À renseigner | CI,Lint,Stratégie de tests,Release |
-| Membre 5 (Product/UX lead) | À renseigner | Parcours,Maquettes,États vides/erreur,Accessibilité |
+| COMPAORE Adil Fahim (team lead) | bs00666 | Planning,Issues,Intégration finale |
+| SAWADOGO Azael (API lead) | bs00742 | API,Modèle de données,Sécurité,Tests API |
+| OUEDRAOGO Abdoulaye (App lead) | bs00731 | Architecture app,Navigation,Core,Revues |
+| KERE Noeldinolippeu (Quality lead) | bs00696 | CI,Lint,Stratégie de tests,Release |
+| ZONGO Ange (Product/UX lead) | bs00778 | Parcours,Maquettes,États vides/erreur,Accessibilité |
 
 > Remplacer les membres génériques par les noms réels avant la soutenance.
 
