@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<title>InternTrack — Rapport M4</title>
+<title>Tremplin — Rapport M4</title>
 <style>
 @page { size: A4; margin: 1.55cm 1.7cm; }
 body { font-family: "Liberation Sans", sans-serif; font-size: 9.4pt; line-height: 1.31; color: #202633; }
@@ -29,11 +29,11 @@ code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f
 </head>
 <body>
 
-<h1>InternTrack — Rapport de soutenance M4</h1>
+<h1>Tremplin — Rapport de soutenance M4</h1>
 <p class="subtitle">T15 — Advanced Mobile Development — destinataire : ingénieur amené à reprendre le projet<br />Équipe : 5 membres, noms à remplacer avant la soutenance</p>
 
 <h2>1. Ce que fait le produit</h2>
-<p>InternTrack remplace les offres de stage envoyées par e-mail et les candidatures suivées dans des fils de discussion par un parcours mobile unique. Une entreprise publie une offre, un étudiant postule avec un CV PDF, un recruteur fait avancer le pipeline et planifie des entretiens, et le coordinateur scolaire consulte les placements agrégés. Les règles métier sont appliquées côté serveur : une candidature par offre et par étudiant, un recruteur limité à sa compagnie, un étudiant limité à ses propres candidatures.</p>
+<p>Tremplin remplace les offres de stage envoyées par e-mail et les candidatures suivées dans des fils de discussion par un parcours mobile unique. Une entreprise publie une offre, un étudiant postule avec un CV PDF, un recruteur fait avancer le pipeline et planifie des entretiens, et le coordinateur scolaire consulte les placements agrégés. Les règles métier sont appliquées côté serveur : une candidature par offre et par étudiant, un recruteur limité à sa compagnie, un étudiant limité à ses propres candidatures.</p>
 <p><b>Acteurs.</b> <b>Student</b> : recherche, détail, dépôt du CV, suivi du statut, confirmation ou refus d’un entretien. <b>Recruiter</b> : publication d’offres pour sa <code>companyId</code>, pipeline filtrable, transitions de statut, proposition et annulation d’entretiens. <b>Coordinator</b> : validation d’offres, lecture des candidatures en participant et agrégation MongoDB des placements.</p>
 
 <table class="shots"><tr>
@@ -73,7 +73,7 @@ code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f
 
 <h3>2.3 Conservé du lab, changé, et pourquoi</h3>
 <table>
-<tr><th>Conservé du lab</th><th>Changé pour InternTrack</th><th>Raison</th></tr>
+<tr><th>Conservé du lab</th><th>Changé pour Tremplin</th><th>Raison</th></tr>
 <tr><td>Couche <code>core</code> : validation Zod, erreurs, hachage Argon2id, JWT, middleware <code>requireAuth</code>.</td><td>Ajout de <code>tokenVersion</code>, rotation atomique et sessions révoquables par appareil.</td><td>Répondre aux questions de soutenance sur trois refresh concurrents et garder la révocation locale.</td></tr>
 <tr><td>Architecture Flutter en trois couches, contrats de dépôt et <code>get_it</code>.</td><td>Nouveaux domaines offres, candidatures, entretiens, placements et upload.</td><td>Le projet porte quatre ressources liées, pas une seule liste de todos.</td></tr>
 <tr><td>AuthBloc, route guard et states chargement/vide/erreur/contenu.</td><td>Rôle explicite <code>student / recruiter / coordinator</code> et destinations par rôle.</td><td>La règle métier centrale est le périmètre entreprise du recruteur.</td></tr>
@@ -191,8 +191,8 @@ code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f
 <p><b>Membre 5 — [NOM À REMPLACER], Product / UX lead.</b> J’ai écrit les histoires utilisateur, les maquettes et les états vides/erreur/contenu réutilisés dans <code>core/ui/state_widgets.dart</code>. J’ai travaillé les parcours étudiant et recruteur, les libellés français, l’accessibilité des chips et la lisibilité des statuts dans le pipeline. Ma PR principale regroupe les écrans et microcopies : <a href="https://github.com/ORG_A_REMPLACER/interntrack/pull/N_A_REMPLACER">PR principale — à remplacer</a>.</p>
 
 <h2>9. Intégrité académique et outils IA</h2>
-<p>Des assistants IA ont été utilisés pour le <b>scaffolding et le boilerplate</b> : création de la structure des dossiers, squelettes de modèles et de tests, rédaction initiale de passages de documentation et génération des maquettes PNG. Conformément aux règles du projet book, chaque ligne a été relue, comprise, adaptée au domaine InternTrack et testée par les membres de l’équipe ; personne n’a intégré du code qu’il ne saurait modifier en direct pendant la soutenance. Aucun code de groupe précédent ni projet trouvé en ligne n’a été recopié, et le lab a été réutilisé uniquement comme référence de structure, comme autorisé.</p>
-<p class="footer">InternTrack — soutenance M4 — 5 membres — rapport de reprise technique</p>
+<p>Des assistants IA ont été utilisés pour le <b>scaffolding et le boilerplate</b> : création de la structure des dossiers, squelettes de modèles et de tests, rédaction initiale de passages de documentation et génération des maquettes PNG. Conformément aux règles du projet book, chaque ligne a été relue, comprise, adaptée au domaine Tremplin et testée par les membres de l’équipe ; personne n’a intégré du code qu’il ne saurait modifier en direct pendant la soutenance. Aucun code de groupe précédent ni projet trouvé en ligne n’a été recopié, et le lab a été réutilisé uniquement comme référence de structure, comme autorisé.</p>
+<p class="footer">Tremplin — soutenance M4 — 5 membres — rapport de reprise technique</p>
 
 </body>
 </html>

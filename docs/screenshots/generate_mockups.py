@@ -144,14 +144,14 @@ recruiter_nav = [("Offres", "offers"), ("Pipeline", "pipeline")]
 coordinator_nav = [("Offres", "offers"), ("Placements", "chart")]
 
 
-image, d = base("InternTrack", offers_nav, "Offres")
+image, d = base("Tremplin", offers_nav, "Offres")
 card(d, (32, 194, 688, 282), radius=18)
 put(d, (54, 208), "Rechercher une offre", 20, True)
 put(d, (54, 242), "Titre, entreprise ou description", 18, False, MUTED)
 d.line((636, 226, 656, 246), fill=MUTED, width=3)
 d.line((656, 226, 636, 246), fill=MUTED, width=3)
 offers = [
-    ("Stage Data Engineer", "InternTrack Demo · Paris", "6 mois", "Publiée"),
+    ("Stage Data Engineer", "Tremplin Demo · Paris", "6 mois", "Publiée"),
     ("Développeur mobile Flutter", "Nova Studio · Lyon", "4 mois", "Validée"),
     ("Analyse de données produit", "DataBridge · Nantes", "6 mois", "Publiée"),
     ("Design UX produit", "Atelier Nova · Lille", "3 mois", "Publiée"),
@@ -169,7 +169,7 @@ save(image, "01-offers.png")
 
 
 image, d = base("Stage Data Engineer", offers_nav, "Offres", back=True)
-put(d, (32, 198), "InternTrack Demo", 28, True)
+put(d, (32, 198), "Tremplin Demo", 28, True)
 x = 32
 for label in ("Paris", "6 mois", "Informatique", "Publiée"):
     x = pill(d, x, 250, label, size=18, height=46)
@@ -246,7 +246,7 @@ save(image, "04-recruiter-pipeline.png")
 
 image, d = base("Nouvelle candidature", offers_nav, "Candidatures", back=True)
 put(d, (32, 196), "Stage Data Engineer", 28, True)
-put(d, (32, 238), "InternTrack Demo", 20, False, MUTED)
+put(d, (32, 238), "Tremplin Demo", 20, False, MUTED)
 card(d, (32, 294, 688, 646), radius=18)
 put(d, (56, 320), "CV PDF (5 Mo maximum)", 23, True)
 card(d, (56, 372, 664, 436), radius=14)
@@ -260,7 +260,7 @@ put(d, (56, 696), "Lien du CV (non utilisé)", 18, True)
 put(d, (56, 744), "https://…", 18, False, MUTED)
 card(d, (32, 830, 688, 1030), radius=14)
 put(d, (56, 848), "Lettre de motivation (facultatif)", 18, True)
-put(d, (56, 890), "Je souhaite contribuer à InternTrack…", 18, False, MUTED)
+put(d, (56, 890), "Je souhaite contribuer à Tremplin…", 18, False, MUTED)
 d.rounded_rectangle((32, 1080, 688, 1150), radius=28, fill="#DADDE1")
 put(d, (360, 1115), "Envoyer ma candidature", 22, True, MUTED, anchor="mm")
 save(image, "05-cv-upload.png")
@@ -269,8 +269,8 @@ save(image, "05-cv-upload.png")
 image, d = base("Placements", coordinator_nav, "Placements")
 dropdown(d, 192, "Tous les statuts")
 bars = [
-    ("InternTrack Demo · Candidature envoyée", 8, 8),
-    ("InternTrack Demo · En cours d’examen", 5, 5),
+    ("Tremplin Demo · Candidature envoyée", 8, 8),
+    ("Tremplin Demo · En cours d’examen", 5, 5),
     ("Nova Studio · Entretien", 3, 3),
     ("DataBridge · Offre", 2, 2),
     ("Cloudys · Acceptée", 6, 6),
@@ -285,7 +285,7 @@ for label, count, value in bars:
 save(image, "06-coordinator-placements.png")
 
 
-def text_slide(name, kicker, title, bullets, footer="InternTrack — soutenance M4"):
+def text_slide(name, kicker, title, bullets, footer="Tremplin — soutenance M4"):
     image = Image.new("RGB", (1280, 720), "#F7F9FC")
     d = ImageDraw.Draw(image)
     d.rectangle((0, 0, 1280, 14), fill=PRIMARY)
@@ -319,7 +319,7 @@ def frame_with_shot(name, shot, caption):
     put(d, (540, 470), "API : Zod, Argon2id, JWT rotatif, autorisation par objet", 20, False, MUTED)
     put(d, (540, 506), "App : Clean Architecture, BLoC, cache-then-network", 20, False, MUTED)
     d.line((70, 660, 1210, 660), fill=OUTLINE, width=2)
-    put(d, (70, 676), "InternTrack — démonstration de secours", 17, False, MUTED)
+    put(d, (70, 676), "Tremplin — démonstration de secours", 17, False, MUTED)
     image.save(FRAMES / name, "PNG")
     print(f"created .demo_frames/{name}")
 
@@ -327,7 +327,7 @@ def frame_with_shot(name, shot, caption):
 text_slide(
     "00-title.png",
     "T15 · Advanced Mobile Development",
-    "InternTrack — soutenance M4",
+    "Tremplin — soutenance M4",
     [
         "Une application mobile pour centraliser offres, candidatures, entretiens et placements.",
         "Équipe de 5 membres · rapport, slides et démo de secours générés dans docs/.",

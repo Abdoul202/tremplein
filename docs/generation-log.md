@@ -123,7 +123,7 @@ Page size:       841.89 x 595.304 pts (A4 landscape)
 File size:       167200 bytes
 ```
 
-Vérification `pdftotext -layout slides.pdf -` : **16 pages non vides**, une section par page, de « T15 — Advanced Mobile Development / InternTrack » à « 15. Conclusion / InternTrack est livrable, testable et reprenable ». Dans la fourchette 12–16 demandée. Durées indicatives affichées en bas de slide : environ 7 minutes au total.
+Vérification `pdftotext -layout slides.pdf -` : **16 pages non vides**, une section par page, de « T15 — Advanced Mobile Development / Tremplin » à « 15. Conclusion / Tremplin est livrable, testable et reprenable ». Dans la fourchette 12–16 demandée. Durées indicatives affichées en bas de slide : environ 7 minutes au total.
 
 ## 6. Fichiers livrés
 

@@ -1,4 +1,4 @@
-# InternTrack (T15)
+# Tremplin (T15)
 
 Application mobile de suivi des stages et offres d'emploi : les entreprises publient des offres, les étudiants postulent avec un CV, les recruteurs gèrent le pipeline et les entretiens, et le coordinateur scolaire suit les placements.
 
@@ -16,7 +16,7 @@ Application mobile de suivi des stages et offres d'emploi : les entreprises publ
 
 ## Sujet
 
-T15 — InternTrack — internships and job offers (voir `project_book.pdf`).
+T15 — Tremplin — internships and job offers (voir `project_book.pdf`).
 
 ## Structure
 
