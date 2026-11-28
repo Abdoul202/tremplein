@@ -75,6 +75,14 @@ class ApplicationsRemoteDataSource {
     return _application(response.data);
   }
 
+  Future<List<int>> downloadCvBytes(String key) async {
+    final response = await _dio.get<List<int>>(
+      '/uploads/cv/$key',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return response.data ?? const <int>[];
+  }
+
   Future<ApplicationPageModel> _list(
     String path, {
     required int page,

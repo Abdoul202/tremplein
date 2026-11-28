@@ -28,4 +28,6 @@ abstract interface class ApplicationsRepository {
     required String id,
     required ApplicationStatus status,
   });
+
+  Future<Result<String>> downloadCv(Application application);
 }

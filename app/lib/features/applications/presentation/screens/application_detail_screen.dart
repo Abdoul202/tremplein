@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:open_filex/open_filex.dart';
 
 import '../../../../core/ui/state_widgets.dart';
 import '../../../auth/domain/entities/auth_user.dart';
@@ -51,6 +52,10 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(state.failure!.message)));
+            }
+            final cvMessage = state.cvMessage;
+            if (cvMessage != null) {
+              OpenFilex.open(cvMessage);
             }
           },
         ),
@@ -130,9 +135,23 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
         Text('Pièces', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         ListTile(
-          leading: const Icon(Icons.description_outlined),
+          leading: state.isDownloadingCv
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.description_outlined),
           title: const Text('CV'),
           subtitle: Text(application.cvUrl),
+          trailing: application.cvKey == null
+              ? const Icon(Icons.link, size: 18)
+              : const Icon(Icons.open_in_new, size: 18),
+          onTap: application.cvKey == null || state.isDownloadingCv
+              ? null
+              : () => context.read<ApplicationDetailBloc>().add(
+                  ApplicationCvDownloadRequested(application),
+                ),
         ),
         if (application.coverLetter != null) ...[
           const SizedBox(height: 12),

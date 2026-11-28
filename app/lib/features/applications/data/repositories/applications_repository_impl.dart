@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
 import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_exception_mapper.dart';
 import '../../domain/entities/application.dart';
@@ -6,9 +10,13 @@ import '../../domain/repositories/applications_repository.dart';
 import '../datasources/applications_remote_data_source.dart';
 
 class ApplicationsRepositoryImpl implements ApplicationsRepository {
-  const ApplicationsRepositoryImpl(this._remote);
+  ApplicationsRepositoryImpl(
+    this._remote, {
+    Future<Directory> Function()? tempDirProvider,
+  }) : _tempDirProvider = tempDirProvider ?? getTemporaryDirectory;
 
   final ApplicationsRemoteDataSource _remote;
+  final Future<Directory> Function() _tempDirProvider;
 
   @override
   Future<Result<Application>> apply({
@@ -85,6 +93,30 @@ class ApplicationsRepositoryImpl implements ApplicationsRepository {
       return Success<Application>(application);
     } catch (error) {
       return FailureResult<Application>(FailureMapper.fromError(error));
+    }
+  }
+
+  @override
+  Future<Result<String>> downloadCv(Application application) async {
+    final key = application.cvKey;
+
+    if (key == null || key.isEmpty) {
+      return const FailureResult<String>(
+        NotFoundFailure(message: 'Aucun CV téléversé pour cette candidature.'),
+      );
+    }
+
+    try {
+      final bytes = await _remote.downloadCvBytes(key);
+      final directory = await _tempDirProvider();
+      final fileName = 'cv-${key.replaceAll('/', '_')}';
+      final file = File(
+        '${directory.path}${directory.path.endsWith('/') ? '' : '/'}$fileName',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      return Success<String>(file.path);
+    } catch (error) {
+      return FailureResult<String>(FailureMapper.fromError(error));
     }
   }
 }

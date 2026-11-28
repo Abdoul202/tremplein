@@ -12,18 +12,25 @@ class ApplicationDetailState extends Equatable {
     this.status = ApplicationDetailStatus.initial,
     this.application,
     this.isUpdating = false,
+    this.isDownloadingCv = false,
+    this.cvMessage,
     this.failure,
   });
 
   final ApplicationDetailStatus status;
   final Application? application;
   final bool isUpdating;
+  final bool isDownloadingCv;
+  final String? cvMessage;
   final Failure? failure;
 
   ApplicationDetailState copyWith({
     ApplicationDetailStatus? status,
     Application? application,
     bool? isUpdating,
+    bool? isDownloadingCv,
+    String? cvMessage,
+    bool clearCvMessage = false,
     Failure? failure,
     bool clearFailure = false,
   }) {
@@ -31,12 +38,21 @@ class ApplicationDetailState extends Equatable {
       status: status ?? this.status,
       application: application ?? this.application,
       isUpdating: isUpdating ?? this.isUpdating,
+      isDownloadingCv: isDownloadingCv ?? this.isDownloadingCv,
+      cvMessage: clearCvMessage ? null : (cvMessage ?? this.cvMessage),
       failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
 
   @override
-  List<Object?> get props => [status, application, isUpdating, failure];
+  List<Object?> get props => [
+    status,
+    application,
+    isUpdating,
+    isDownloadingCv,
+    cvMessage,
+    failure,
+  ];
 }
 
 sealed class ApplicationDetailEvent extends Equatable {
@@ -77,6 +93,15 @@ final class ApplicationStatusChangeRequested extends ApplicationDetailEvent {
   List<Object?> get props => [id, status];
 }
 
+final class ApplicationCvDownloadRequested extends ApplicationDetailEvent {
+  const ApplicationCvDownloadRequested(this.application);
+
+  final Application application;
+
+  @override
+  List<Object?> get props => [application];
+}
+
 class ApplicationDetailBloc
     extends Bloc<ApplicationDetailEvent, ApplicationDetailState> {
   ApplicationDetailBloc(this._repository)
@@ -84,6 +109,7 @@ class ApplicationDetailBloc
     on<ApplicationDetailStarted>(_onStarted);
     on<ApplicationDetailRefreshed>(_onRefreshed);
     on<ApplicationStatusChangeRequested>(_onStatusChanged);
+    on<ApplicationCvDownloadRequested>(_onCvDownloadRequested);
   }
 
   final ApplicationsRepository _repository;
@@ -169,6 +195,29 @@ class ApplicationDetailBloc
           ),
         );
       },
+    );
+  }
+
+  Future<void> _onCvDownloadRequested(
+    ApplicationCvDownloadRequested event,
+    Emitter<ApplicationDetailState> emit,
+  ) async {
+    if (state.isDownloadingCv) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        isDownloadingCv: true,
+        clearCvMessage: true,
+        clearFailure: true,
+      ),
+    );
+    final result = await _repository.downloadCv(event.application);
+    result.fold(
+      onSuccess: (path) =>
+          emit(state.copyWith(isDownloadingCv: false, cvMessage: path)),
+      onFailure: (failure) =>
+          emit(state.copyWith(isDownloadingCv: false, failure: failure)),
     );
   }
 }

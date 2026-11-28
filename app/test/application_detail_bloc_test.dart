@@ -129,4 +129,58 @@ void main() {
       ),
     ],
   );
+
+  blocTest<ApplicationDetailBloc, ApplicationDetailState>(
+    'downloads the CV and exposes the file path',
+    build: () {
+      when(
+        () => repository.downloadCv(application),
+      ).thenAnswer((_) async => const Success<String>('/tmp/cv-file.pdf'));
+      return ApplicationDetailBloc(repository);
+    },
+    seed: () => ApplicationDetailState(
+      status: ApplicationDetailStatus.content,
+      application: application,
+    ),
+    act: (bloc) => bloc.add(ApplicationCvDownloadRequested(application)),
+    expect: () => [
+      ApplicationDetailState(
+        status: ApplicationDetailStatus.content,
+        application: application,
+        isDownloadingCv: true,
+      ),
+      ApplicationDetailState(
+        status: ApplicationDetailStatus.content,
+        application: application,
+        cvMessage: '/tmp/cv-file.pdf',
+      ),
+    ],
+  );
+
+  blocTest<ApplicationDetailBloc, ApplicationDetailState>(
+    'emits a failure when the CV download fails',
+    build: () {
+      when(
+        () => repository.downloadCv(application),
+      ).thenAnswer((_) async => const FailureResult<String>(NotFoundFailure()));
+      return ApplicationDetailBloc(repository);
+    },
+    seed: () => ApplicationDetailState(
+      status: ApplicationDetailStatus.content,
+      application: application,
+    ),
+    act: (bloc) => bloc.add(ApplicationCvDownloadRequested(application)),
+    expect: () => [
+      ApplicationDetailState(
+        status: ApplicationDetailStatus.content,
+        application: application,
+        isDownloadingCv: true,
+      ),
+      ApplicationDetailState(
+        status: ApplicationDetailStatus.content,
+        application: application,
+        failure: const NotFoundFailure(),
+      ),
+    ],
+  );
 }
