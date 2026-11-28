@@ -1,0 +1,17 @@
+file '00-title.png'
+duration 4
+file '01-offers-frame.png'
+duration 7
+file '02-applications-frame.png'
+duration 7
+file '03-architecture-frame.png'
+duration 6
+file '04-security-frame.png'
+duration 6
+file '04-recruiter-frame.png'
+duration 6
+file '05-upload-frame.png'
+duration 7
+file '06-conclusion-frame.png'
+duration 5
+file '06-conclusion-frame.png'

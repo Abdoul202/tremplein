@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:3000/api/v1
 @accessToken = REPLACE_WITH_ACCESS_TOKEN
 @refreshToken = REPLACE_WITH_REFRESH_TOKEN
+@signedUploadUrl = {{baseUrl}}/uploads/cv/REPLACE_WITH_UPLOAD_KEY?expires=REPLACE_WITH_UNIX_SECONDS&signature=REPLACE_WITH_HMAC
 
 ### Register
 POST {{baseUrl}}/auth/register
@@ -170,3 +171,38 @@ Content-Type: application/json
 ### Coordinator placements
 GET {{baseUrl}}/coordinator/placements?page=1&limit=20&status=applied&companyId=REPLACE_WITH_COMPANY_ID
 Authorization: Bearer {{accessToken}}
+
+### Health
+GET {{baseUrl}}/health
+
+### Sign a CV upload (student)
+POST {{baseUrl}}/uploads/cv/sign
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "fileName": "cv.pdf",
+  "contentType": "application/pdf",
+  "size": 12345
+}
+
+### Upload the signed PDF (no Authorization header)
+PUT {{signedUploadUrl}}
+Content-Type: application/pdf
+
+< ./cv.pdf
+
+### Download an uploaded CV (owner student, participant recruiter or coordinator)
+GET {{baseUrl}}/uploads/cv/REPLACE_WITH_UPLOAD_KEY
+Authorization: Bearer {{accessToken}}
+
+### Create an application with an uploaded CV (student)
+POST {{baseUrl}}/applications
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "offerId": "REPLACE_WITH_OFFER_ID",
+  "cvKey": "REPLACE_WITH_UPLOAD_KEY",
+  "coverLetter": "Please consider my application"
+}

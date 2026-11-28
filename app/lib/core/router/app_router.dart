@@ -28,6 +28,7 @@ import '../../features/offers/presentation/screens/offer_list_screen.dart';
 import '../../features/recruiter/presentation/bloc/pipeline_bloc.dart';
 import '../../features/recruiter/presentation/cubit/interview_cubit.dart';
 import '../../features/recruiter/presentation/screens/pipeline_screen.dart';
+import '../../features/upload/presentation/cubit/cv_upload_cubit.dart';
 import '../theme/app_theme.dart';
 import 'route_access.dart';
 import 'splash_screen.dart';
@@ -100,8 +101,13 @@ class AppRouter {
             ),
             GoRoute(
               path: '/applications/apply/:offerId',
-              builder: (context, state) => BlocProvider<ApplyCubit>(
-                create: (_) => getIt<ApplyCubit>(),
+              builder: (context, state) => MultiBlocProvider(
+                providers: [
+                  BlocProvider<ApplyCubit>(create: (_) => getIt<ApplyCubit>()),
+                  BlocProvider<CvUploadCubit>(
+                    create: (_) => getIt<CvUploadCubit>(),
+                  ),
+                ],
                 child: ApplyScreen(
                   offerId: state.pathParameters['offerId'] ?? '',
                   offer: state.extra is Offer ? state.extra as Offer : null,

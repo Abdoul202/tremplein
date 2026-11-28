@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>InternTrack — Soutenance M4</title>
+<style>
+@page { size: A4 landscape; margin: 1.1cm 1.3cm; }
+body { font-family: "Liberation Sans", sans-serif; font-size: 14pt; line-height: 1.22; color: #202633; }
+h1 { font-size: 27pt; color: #2b4c7e; margin: 0 0 8pt; }
+h2 { font-size: 22pt; color: #2b4c7e; border-bottom: 2pt solid #2b4c7e; margin: 0 0 8pt; padding-bottom: 3pt; }
+h3 { font-size: 15pt; color: #355a90; margin: 7pt 0 3pt; }
+p { margin: 4pt 0; }
+ul, ol { margin: 5pt 0 8pt 0; padding-left: 20pt; }
+li { margin: 2pt 0; }
+code { font-family: "Liberation Mono", monospace; font-size: 11.5pt; background: #eef2f7; }
+table { border-collapse: collapse; width: 100%; font-size: 12pt; margin: 6pt 0; }
+th, td { border: 0.7pt solid #9aabbd; padding: 4pt 6pt; vertical-align: top; }
+th { background: #dfe8f3; color: #213a5c; }
+.slide { min-height: 17.6cm; }
+.center { text-align: center; }
+.big { font-size: 17pt; }
+.tag { display: inline-block; background: #dfe8f3; color: #213a5c; padding: 2pt 8pt; font-size: 11pt; }
+.time { text-align: right; font-size: 10pt; color: #777; margin-top: 4pt; }
+.pb { page-break-after: always; break-after: page; margin: 0; padding: 0; font-size: 1pt; line-height: 1pt; }
+img { border: 0.6pt solid #9aabbd; }
+.two { width: 100%; border: 0; }
+.two td { border: 0; width: 50%; text-align: center; padding: 0 8pt 0 0; }
+.two img { width: 5.6cm; }
+.cap { font-size: 10pt; color: #555; }
+</style>
+</head>
+<body>
+
+<section class="slide center">
+<p class="tag">T15 — Advanced Mobile Development</p>
+<h1>InternTrack</h1>
+<p class="big">Une application mobile pour les offres de stage,<br />les candidatures et le suivi des entretiens</p>
+<p>Soutenance M4 — 5 membres — 7 minutes</p>
+<p class="time">~20 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>1. Le problème</h2>
+<ul>
+<li>Les offres circulent par e-mail ; les candidatures sont suivies dans des fils de discussion sans état partagé.</li>
+<li>Le recruteur ne voit pas son pipeline, l’étudiant ne sait pas où il en est, le coordinateur ne peut pas mesurer les placements.</li>
+<li><b>Objectif :</b> un seul parcours mobile avec des règles métier appliquées côté serveur et des autorisations par objet.</li>
+</ul>
+<table><tr><th>Acteur</th><th>Besoin principal</th></tr>
+<tr><td>Student</td><td>Chercher, postuler avec un PDF, suivre le statut, répondre à un entretien.</td></tr>
+<tr><td>Recruiter</td><td>Publier, filtrer le pipeline, faire évoluer les statuts, planifier.</td></tr>
+<tr><td>Coordinator</td><td>Valider les offres et consulter les placements agrégés.</td></tr></table>
+<p class="time">~35 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>2. Périmètre livré</h2>
+<ul>
+<li><b>API :</b> auth + refresh rotatif, offres paginées, candidatures, entretiens, coordination, upload signé.</li>
+<li><b>App :</b> navigation par rôle, cache-then-network, recherche débouncée, mise à jour optimiste, progression d’upload.</li>
+<li><b>Outils :</b> Docker Compose + Caddy, seed de démonstration, CI GitHub Actions, documentation de reprise.</li>
+</ul>
+<p><b>Hors périmètre :</b> notifications push, temps réel, i18n complète, stockage objet, captures réelles sur téléphone.</p>
+<p class="tag">Démo prévue : deux rôles en direct ; vidéo de secours ci-jointe.</p>
+<p class="time">~30 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>3. Architecture système</h2>
+<p>Flutter (feature-first) → HTTPS/Caddy → Express 5 + Zod → MongoDB + stockage de fichiers.</p>
+<img src="architecture-system.png" alt="Architecture système" style="width: 15cm; display: block; margin: 4pt auto;" />
+<p>Les erreurs sont mappées une seule fois en <code>Failure</code> dans l’app ; l’API renvoie toujours <code>{ error: { code, message, details? } }</code>.</p>
+<p class="time">~30 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>4. API : couches et données</h2>
+<p>Routes → controllers → services → modèles Mongoose, un module par ressource.</p>
+<table><tr><th>Collection</th><th>Point clé</th></tr>
+<tr><td>users / companies</td><td>Email unique ; <code>companyId</code> sur le recruteur.</td></tr>
+<tr><td>offers</td><td><code>companyName</code> dénormalisé, index <code>field/city/status</code>.</td></tr>
+<tr><td>applications</td><td>Unique <code>(offerId, studentId)</code>, <code>companyId</code> dupliqué pour l’autorisation.</td></tr>
+<tr><td>interviews / refreshTokens / uploads</td><td>Entretiens à dates, refresh TTL + hash, CV <code>pending → completed</code>.</td></tr></table>
+<p class="time">~35 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>5. App : couches et navigation</h2>
+<p>Domaine pur → data (Dio, cache, secure storage) → presentation (BLoC/Cubit) → widgets.</p>
+<img src="architecture-layers.png" alt="Architecture en couches" style="width: 12cm; display: block; margin: 4pt auto;" />
+<ul>
+<li><code>get_it</code> : un seul <code>service_locator.dart</code> comme composition root.</li>
+<li><code>go_router</code> : redirect <code>/splash → /login</code> puis onglets calculés par rôle.</li>
+</ul>
+<p class="time">~30 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>6. Sécurité : flux d’auth</h2>
+<ol>
+<li>Argon2id au dépôt ; secrets ≥ 32 caractères validés au démarrage.</li>
+<li>Access JWT <b>15 min</b> avec <code>tokenVersion</code> vérifié en base à chaque requête.</li>
+<li>Refresh JWT <b>7 j</b>, stocké uniquement en <b>SHA-256</b>, roté par <code>findOneAndUpdate</code>, révoqué au logout.</li>
+<li>Sur le mobile, un seul <code>Completer</code> de refresh : N requêtes 401 → <b>1</b> appel <code>/auth/refresh</code>.</li>
+</ol>
+<p class="tag">Tests : réutilisation d’un ancien refresh = 401</p>
+<p class="time">~40 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>7. Autorisation et OWASP API</h2>
+<table><tr><th>Règle</th><th>Défense</th></tr>
+<tr><td>Objet</td><td><code>canReadApplication()</code> : coordinateur, étudiant propriétaire ou recruteur du <code>companyId</code>.</td></tr>
+<tr><td>Fonction</td><td>Rôles sur publication, validation, pipeline, changements de statut et coordination.</td></tr>
+<tr><td>Propriétés</td><td>Zod en mode <em>strip</em> + DTO : <code>role</code>, <code>studentId</code>, <code>companyId</code> non injectables.</td></tr>
+<tr><td>Ressources</td><td>Pagination ≤ 50, PDF ≤ 5 Mo, JSON ≤ 1 Mo, 100 req/15 min sur <code>/auth</code>.</td></tr></table>
+<p><b>API1, API2, API3, API4, API5, API6, API7, API8, API10</b> couvertes dans le rapport. Dette : <code>cors()</code> permissif.</p>
+<p class="time">~40 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>8. OfferListBloc</h2>
+<p><b>Événements :</b> <code>Started</code>, <code>Refreshed</code>, <code>SearchChanged</code>.</p>
+<p><b>États :</b> <code>initial / loading / empty / error / content</code> + <code>fromCache</code>.</p>
+<table><tr><th>Mécanisme</th><th>Effet</th></tr>
+<tr><td>Cache-then-network</td><td>Affiche le cache d’abord ; conserve la liste si le réseau échoue.</td></tr>
+<tr><td><code>_DebounceTransformer</code></td><td>Attend 350 ms puis <code>distinct()</code> et <code>_switchLatest</code>.</td></tr></table>
+<p>Taper « data » puis « datas » rapidement = <b>une seule</b> requête utile.</p>
+<p class="time">~35 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>9. ApplicationDetailBloc</h2>
+<p><b>Optimistic update</b> : le statut change immédiatement dans l’UI avec <code>isUpdating=true</code>.</p>
+<ol>
+<li>Succès → l’entité du serveur remplace l’entité optimiste.</li>
+<li>Échec (403/422/réseau) → <code>previous</code> est restauré et un <code>Failure</code> est affiché.</li>
+<li>Un second changement est ignoré pendant la mise à jour ; la pagination utilise <code>droppable()</code>.</li>
+</ol>
+<table class="two"><tr>
+<td><img src="screenshots/03-applications-optimistic.png" alt="Statut optimiste" /><p class="cap">Candidatures — statut optimiste</p></td>
+<td><img src="screenshots/04-recruiter-pipeline.png" alt="Pipeline" /><p class="cap">Pipeline recruteur — filtres</p></td>
+</tr></table>
+<p class="time">~35 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>10. Fonctionnalité avancée : CV signé</h2>
+<ol>
+<li>Le mobile demande <code>POST /uploads/cv/sign</code> (PDF ≤ 5 Mo).</li>
+<li>L’API calcule un HMAC sur <code>key:expires:contentType</code> (15 min) et crée un upload <code>pending</code>.</li>
+<li>Le mobile <code>PUT</code> le fichier par blocs de 64 Ko avec progression réelle.</li>
+<li>Le serveur vérifie signature, expiration, taille et MIME, puis passe à <code>completed</code> atomiquement.</li>
+<li>La candidature envoie <code>cvKey</code> ; le téléchargement est autorisé par relation métier.</li>
+</ol>
+<p><b>Difficulté :</b> Dio normalisait l’URL → utilisation de <code>http.StreamedRequest</code>.</p>
+<p class="time">~45 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>11. Tests et CI</h2>
+<table><tr><th>Couche</th><th>Chiffres</th><th>Ce qui est couvert</th></tr>
+<tr><td>API</td><td>28 tests / 8 fichiers</td><td>Statuts HTTP, filtres, rôles, objets, transitions, refresh, upload signé.</td></tr>
+<tr><td>App</td><td>38 <code>blocTest</code> + 11 tests</td><td>States des blocs, cache, debounce, rollback, refresh concurrent, repositories.</td></tr>
+<tr><td>CI</td><td>1 workflow</td><td><code>npm ci/typecheck/test/build</code>, <code>dart format</code>, <code>flutter analyze</code>, <code>flutter test</code>.</td></tr></table>
+<p><b>Non couvert :</b> widget/E2E téléphone, Atlas, stockage objet, montée en charge réelle.</p>
+<p class="time">~35 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>12. Démonstration</h2>
+<p>Scénario en direct (2 comptes + 1 bascule) :</p>
+<ol>
+<li><b>Student</b> : connexion → recherche « data » → détail → upload PDF → candidature → statut visible.</li>
+<li><b>Recruiter</b> : connexion → pipeline → changement de statut → proposition d’entretien.</li>
+<li><b>Coordinator</b> : vue Placements agrégée.</li>
+</ol>
+<table class="two"><tr>
+<td><img src="screenshots/01-offers.png" alt="Liste des offres" /><p class="cap">Liste des offres</p></td>
+<td><img src="screenshots/06-coordinator-placements.png" alt="Placements" /><p class="cap">Placements coordinateur</p></td>
+</tr></table>
+<p class="note">Les captures ci-dessus sont des maquettes ; <code>demo.mp4</code> est le repli silencieux.</p>
+<p class="time">~60 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>13. Résultats et risques</h2>
+<table><tr><th>Résultat</th><th>Risque restant</th></tr>
+<tr><td>Parcours complet de bout en bout, rules serveur et UI cohérents.</td><td>Pas encore de captures/E2E sur appareil réel.</td></tr>
+<tr><td>Auth concurrente et autorisations testées.</td><td><code>cors()</code> permissif à durcir.</td></tr>
+<tr><td>Upload avec progression et vérification d’intégrité.</td><td>Stockage local : migration S3 à prévoir.</td></tr>
+<tr><td>CI verte sur typecheck, tests et analyse.</td><td>Pas de test de charge sur les candidatures concurrentes.</td></tr></table>
+<p class="time">~30 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide">
+<h2>14. Décisions à reprendre</h2>
+<ol>
+<li><b>Stockage objet</b> au lieu du disque local : PUT/GET signés, multi-réplicas, secrets rotatifs.</li>
+<li><b>CORS explicite</b> : origines autorisées et tests d’en-têtes, cohérent avec le reste de la posture sécurité.</li>
+<li><b>Bibliothèques maintenues</b> : <code>bloc_concurrency</code> / <code>stream_transform</code> et states <code>freezed</code> au lieu des transformers maison.</li>
+</ol>
+<p>Chaque décision est déjà documentée dans <code>docs/report.pdf</code>, section 7.</p>
+<p class="time">~30 s</p>
+</section>
+<p class="pb">&nbsp;</p>
+
+<section class="slide center">
+<h2>15. Conclusion</h2>
+<p class="big">InternTrack est livrable, testable et reprenable.</p>
+<ul style="display:inline-block;text-align:left;">
+<li>Un produit complet pour trois rôles.</li>
+<li>Une architecture qui sépare domaine, données et présentation.</li>
+<li>Une sécurité démontrée par les tests, pas seulement déclarée.</li>
+</ul>
+<p><b>Questions ?</b></p>
+<p class="time">~20 s</p>
+</section>
+
+</body>
+</html>

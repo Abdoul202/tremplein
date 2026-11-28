@@ -13,3 +13,4 @@ build/
 app/.env
 api/uploads/
 .DS_Store
+.zcode/

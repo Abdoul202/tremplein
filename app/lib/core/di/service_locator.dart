@@ -27,6 +27,11 @@ import '../../features/offers/presentation/bloc/offer_list_bloc.dart';
 import '../../features/offers/presentation/cubit/offer_detail_cubit.dart';
 import '../../features/recruiter/presentation/bloc/pipeline_bloc.dart';
 import '../../features/recruiter/presentation/cubit/interview_cubit.dart';
+import '../../features/upload/data/datasources/cv_file_picker_data_source.dart';
+import '../../features/upload/data/datasources/upload_remote_data_source.dart';
+import '../../features/upload/data/repositories/upload_repository_impl.dart';
+import '../../features/upload/domain/repositories/upload_repository.dart';
+import '../../features/upload/presentation/cubit/cv_upload_cubit.dart';
 import '../network/api_client.dart';
 import '../storage/offers_cache.dart';
 import '../storage/token_storage.dart';
@@ -85,6 +90,18 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<PlacementRepository>(
       () => PlacementRepositoryImpl(getIt<CoordinatorRemoteDataSource>()),
     )
+    ..registerLazySingleton<CvFilePickerDataSource>(
+      () => CvFilePickerDataSource(),
+    )
+    ..registerLazySingleton<UploadRemoteDataSource>(
+      () => UploadRemoteDataSource(apiClient.dio),
+    )
+    ..registerLazySingleton<UploadRepository>(
+      () => UploadRepositoryImpl(
+        pickerDataSource: getIt<CvFilePickerDataSource>(),
+        remoteDataSource: getIt<UploadRemoteDataSource>(),
+      ),
+    )
     ..registerLazySingleton<AuthBloc>(
       () => AuthBloc(authRepository: getIt<AuthRepository>()),
     )
@@ -111,6 +128,9 @@ Future<void> configureDependencies() async {
     )
     ..registerFactory<PlacementBloc>(
       () => PlacementBloc(getIt<PlacementRepository>()),
+    )
+    ..registerFactory<CvUploadCubit>(
+      () => CvUploadCubit(getIt<UploadRepository>()),
     );
 
   apiClient.onUnauthorized = () {

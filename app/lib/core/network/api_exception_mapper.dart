@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../errors/failure.dart';
@@ -61,6 +63,52 @@ class FailureMapper {
     );
   }
 
+  static Failure fromHttpResponse({
+    required int statusCode,
+    required Object? body,
+  }) {
+    final parsed = _responseBody(body);
+    final fieldErrors = _fieldErrors(parsed['details']);
+    final code = parsed['code']?.toString();
+
+    switch (statusCode) {
+      case 401:
+        return const UnauthorizedFailure();
+      case 403:
+        return const ForbiddenFailure(
+          message: 'Lien de téléversement invalide ou expiré.',
+        );
+      case 404:
+        return const NotFoundFailure();
+      case 409:
+        return const ConflictFailure();
+      case 413:
+        return ServerFailure(
+          message: 'Le CV dépasse la taille maximale de 5 Mo.',
+          statusCode: statusCode,
+          code: code ?? 'PAYLOAD_TOO_LARGE',
+        );
+      case 415:
+        return ServerFailure(
+          message: 'Seuls les fichiers PDF sont acceptés.',
+          statusCode: statusCode,
+          code: code ?? 'UNSUPPORTED_MEDIA_TYPE',
+        );
+      case 422:
+        return ValidationFailure(fieldErrors: fieldErrors);
+      case 429:
+        return const ServerFailure(
+          message: 'Trop de requêtes, veuillez réessayer plus tard.',
+        );
+    }
+    return ServerFailure(
+      message: _message(statusCode),
+      statusCode: statusCode,
+      code: code,
+      fieldErrors: fieldErrors,
+    );
+  }
+
   static Failure fromError(Object error) {
     if (error is DioException) {
       return fromDioException(error);
@@ -69,14 +117,23 @@ class FailureMapper {
   }
 
   static Map<String, dynamic> _responseBody(Object? data) {
-    if (data is! Map) {
+    final decoded = data is String && data.isNotEmpty ? _decode(data) : data;
+    if (decoded is! Map) {
       return const <String, dynamic>{};
     }
-    final error = data['error'];
+    final error = decoded['error'];
     if (error is Map) {
       return Map<String, dynamic>.from(error);
     }
-    return Map<String, dynamic>.from(data);
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  static Object? _decode(String data) {
+    try {
+      return jsonDecode(data);
+    } catch (_) {
+      return null;
+    }
   }
 
   static Map<String, String> _fieldErrors(Object? details) {

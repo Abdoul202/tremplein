@@ -70,4 +70,23 @@ void main() {
       ),
     ],
   );
+
+  blocTest<ApplyCubit, ApplyState>(
+    'submits an application with an uploaded cvKey',
+    build: () {
+      when(
+        () => repository.apply(
+          offerId: 'offer-1',
+          cvKey: 'owner-1/uuid.pdf',
+          coverLetter: null,
+        ),
+      ).thenAnswer((_) async => Success<Application>(testApplication()));
+      return ApplyCubit(repository);
+    },
+    act: (cubit) => cubit.submit(offerId: 'offer-1', cvKey: 'owner-1/uuid.pdf'),
+    expect: () => [
+      const ApplyState(status: ApplyStatus.submitting),
+      const ApplyState(status: ApplyStatus.success, applicationId: 'app-1'),
+    ],
+  );
 }

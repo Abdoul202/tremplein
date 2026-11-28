@@ -15,14 +15,16 @@ class ApplicationsRemoteDataSource {
 
   Future<ApplicationModel> apply({
     required String offerId,
-    required String cvUrl,
+    String? cvUrl,
+    String? cvKey,
     String? coverLetter,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       _applicationsPath,
       data: <String, dynamic>{
         'offerId': offerId,
-        'cvUrl': cvUrl,
+        'cvUrl': ?cvUrl,
+        'cvKey': ?cvKey,
         'coverLetter': ?coverLetter,
       },
     );

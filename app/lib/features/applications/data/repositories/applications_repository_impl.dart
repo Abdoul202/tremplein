@@ -13,13 +13,15 @@ class ApplicationsRepositoryImpl implements ApplicationsRepository {
   @override
   Future<Result<Application>> apply({
     required String offerId,
-    required String cvUrl,
+    String? cvUrl,
+    String? cvKey,
     String? coverLetter,
   }) async {
     try {
       final application = await _remote.apply(
         offerId: offerId,
         cvUrl: cvUrl,
+        cvKey: cvKey,
         coverLetter: coverLetter,
       );
       return Success<Application>(application);

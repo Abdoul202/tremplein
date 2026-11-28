@@ -10,6 +10,7 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   ACCESS_TTL: z.string().min(1).default('15m'),
   REFRESH_TTL: z.string().min(1).default('7d'),
+  UPLOAD_SIGNING_SECRET: z.string().min(32).optional(),
   UPLOAD_DIR: z.string().min(1).optional(),
 });
 
@@ -22,6 +23,10 @@ if (!parsed.success) {
 
 const values = parsed.data;
 
+if (process.env.NODE_ENV === 'production' && !values.UPLOAD_SIGNING_SECRET) {
+  throw new Error('Invalid environment configuration: UPLOAD_SIGNING_SECRET: required in production');
+}
+
 export const env = Object.freeze({
   port: values.PORT,
   mongodbUri: values.MONGODB_URI,
@@ -29,5 +34,6 @@ export const env = Object.freeze({
   jwtRefreshSecret: values.JWT_REFRESH_SECRET,
   accessTtl: values.ACCESS_TTL,
   refreshTtl: values.REFRESH_TTL,
+  uploadSigningSecret: values.UPLOAD_SIGNING_SECRET,
   uploadDir: values.UPLOAD_DIR,
 });

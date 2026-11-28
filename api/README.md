@@ -2,7 +2,7 @@
 
 ## Pitch
 
-InternTrack centralises internship and job offers, applications and interviews for students, recruiters and a school coordinator. This repository contains the M3 feature-complete API: authentication, companies, offers, applications, interviews, coordinator placement statistics, role and object authorization, validation, pagination and integration tests.
+InternTrack centralises internship and job offers, applications and interviews for students, recruiters and a school coordinator. This repository contains the M4 API: authentication, companies, offers, applications with signed PDF CV uploads, interviews, coordinator placement statistics, role and object authorization, validation, pagination, integration tests and production deployment configuration.
 
 ## Stack
 
@@ -17,7 +17,7 @@ npm run seed
 npm run dev
 ```
 
-Set `MONGODB_URI` and two different secrets of at least 32 characters in `.env` before starting. Configuration is validated at startup; the API listens on `PORT` (default `3000`) and mounts routes under `/api/v1`.
+Set `MONGODB_URI`, two different JWT secrets of at least 32 characters, and `UPLOAD_SIGNING_SECRET` of at least 32 characters in `.env` before starting. `UPLOAD_SIGNING_SECRET` is optional outside production but required when `NODE_ENV=production`; there is no development default. Configuration is validated at startup; the API listens on `PORT` (default `3000`) and mounts routes under `/api/v1`.
 
 ```bash
 npm run typecheck
@@ -28,10 +28,11 @@ npm start
 
 Tests use an in-memory MongoDB by default. If the binary cannot be started, set `MONGODB_TEST_URI` to a running MongoDB instance and rerun `npm test`. System MongoDB binaries are reused when available; downloads are cached in `.cache/mongodb-binaries`.
 
-## Endpoints (M3)
+## Endpoints (M4)
 
 | Method | Path | Role | Success | Notes |
 | --- | --- | --- | --- | --- |
+| GET | `/api/v1/health` | public | 200 | Liveness probe used by Docker and Compose. |
 | POST | `/api/v1/auth/register` | public | 201 | Creates a student; unknown fields stripped; 409 on duplicate email. |
 | POST | `/api/v1/auth/login` | public | 200 | Returns access and refresh tokens; 401 on bad credentials. |
 | POST | `/api/v1/auth/refresh` | public | 200 | Rotates the refresh token; reuse of an old token returns 401. |
@@ -47,7 +48,10 @@ Tests use an in-memory MongoDB by default. If the binary cannot be started, set 
 | PATCH | `/api/v1/offers/:id` | owner recruiter or coordinator | 200 | 403 when the recruiter does not own the company. |
 | DELETE | `/api/v1/offers/:id` | owner recruiter or coordinator | 204 | 409 if applications exist. |
 | POST | `/api/v1/offers/:id/validate` | coordinator | 200 | 409 unless the offer is draft/published; 409 if already validated. |
-| POST | `/api/v1/applications` | student | 201 | `studentId` from token; 409 duplicate; 422 if the offer is not published/validated. |
+| POST | `/api/v1/uploads/cv/sign` | student | 200 | Returns a 15-minute signed `PUT` URL, `key`, `status` and `expiresAt` for a PDF up to 5 MB. |
+| PUT | `/api/v1/uploads/cv/<key>` | signed URL | 200 | Raw `application/pdf` body; 403 bad/expired signature, 413 oversize, 415 wrong MIME, 409 on reuse. |
+| GET | `/api/v1/uploads/cv/<key>` | owner student or application participant | 200 | Streams the stored PDF; recruiter must belong to a company with an application using the key; coordinator may read any referenced CV. |
+| POST | `/api/v1/applications` | student | 201 | Accepts exactly one of `cvUrl` or a completed `cvKey`; `studentId` from token; 409 duplicate; 422 if the offer is not published/validated. |
 | GET | `/api/v1/applications/mine` | student | 200 | `page`, `limit`, optional `status`. |
 | GET | `/api/v1/applications/company` | recruiter | 200 | `page`, `limit`, optional `status`; `companyId` from token. |
 | GET | `/api/v1/applications/:id` | participant | 200 | Owner student, recruiter of the company, or coordinator; 403 otherwise. |
@@ -61,7 +65,21 @@ Application transitions: `applied -> reviewing/interview/rejected`, `reviewing -
 
 Lists return `{ "items": [], "page": 1, "limit": 20, "total": 0 }`. All errors use `{ "error": { "code": "...", "message": "...", "details": {} } }` with codes `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `VALIDATION_ERROR`, `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`.
 
-`requests.http` contains ready-to-run example requests with placeholders for tokens.
+Signed CV uploads use HMAC-SHA256 over `key:expires:contentType` with a 15-minute expiry. The signing endpoint stores pending metadata, the `PUT` endpoint verifies the signature with a timing-safe comparison before atomically claiming the upload and writing it under `UPLOAD_DIR` (default `uploads/`), and applications may reference the resulting `cvKey` instead of an external `cvUrl`.
+
+## Deploy
+
+From the repository root:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose logs -f api
+```
+
+Fill in `DOMAIN`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` and `UPLOAD_SIGNING_SECRET` in the root `.env`. Compose runs MongoDB, the API and Caddy; the API uses `.env`, forces `NODE_ENV=production` and its MongoDB URI to the internal `mongo` service, and persists CV files in the `uploads` volume. Caddy terminates HTTPS for `{$DOMAIN}`, adds security headers and proxies `/api/v1` to `api:3000`. The container healthcheck calls `/api/v1/health`.
+
+`requests.http` contains ready-to-run example requests with placeholders for tokens and signed upload URLs.
 
 ## Test accounts
 

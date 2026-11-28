@@ -41,15 +41,22 @@ class ApplyCubit extends Cubit<ApplyState> {
 
   Future<void> submit({
     required String offerId,
-    required String cvUrl,
+    String? cvUrl,
+    String? cvKey,
     String? coverLetter,
   }) async {
     emit(state.copyWith(status: ApplyStatus.submitting, clearFailure: true));
-    final result = await _repository.apply(
-      offerId: offerId,
-      cvUrl: cvUrl,
-      coverLetter: coverLetter,
-    );
+    final result = cvKey != null
+        ? await _repository.apply(
+            offerId: offerId,
+            cvKey: cvKey,
+            coverLetter: coverLetter,
+          )
+        : await _repository.apply(
+            offerId: offerId,
+            cvUrl: cvUrl,
+            coverLetter: coverLetter,
+          );
     result.fold(
       onSuccess: (application) {
         emit(

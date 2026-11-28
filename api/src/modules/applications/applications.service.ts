@@ -3,6 +3,7 @@ import type { AuthUser } from '../../shared/auth';
 import { apiError, isDuplicateKeyError } from '../../shared/errors';
 import { paginate, type Page } from '../../shared/pagination';
 import { OfferModel } from '../offers/offer.model';
+import { UploadModel } from '../uploads/upload.model';
 import {
   ApplicationModel,
   toApplicationDto,
@@ -21,9 +22,34 @@ export interface ListApplicationsQuery {
 
 export interface CreateApplicationInput {
   offerId: string;
-  cvUrl: string;
+  cvUrl?: string;
   cvKey?: string;
   coverLetter?: string;
+}
+
+async function resolveCvUrl(input: CreateApplicationInput, user: AuthUser): Promise<string> {
+  if (input.cvUrl && !input.cvKey) {
+    return input.cvUrl;
+  }
+
+  if (input.cvKey && !input.cvUrl) {
+    const upload = await UploadModel.findOne({
+      key: input.cvKey,
+      ownerId: new Types.ObjectId(user.id),
+      status: 'completed',
+      mime: 'application/pdf',
+    })
+      .lean()
+      .exec();
+
+    if (!upload) {
+      throw apiError('FORBIDDEN', 'A completed CV upload owned by the student is required');
+    }
+
+    return `/api/v1/uploads/cv/${input.cvKey}`;
+  }
+
+  throw apiError('VALIDATION_ERROR', 'Provide exactly one of cvUrl or cvKey');
 }
 
 export async function findApplication(id: string): Promise<Application> {
@@ -47,6 +73,7 @@ export async function findApplicationForUser(id: string, user: AuthUser): Promis
 }
 
 export async function createApplication(input: CreateApplicationInput, user: AuthUser): Promise<ApplicationDto> {
+  const cvUrl = await resolveCvUrl(input, user);
   const offer = await OfferModel.findById(input.offerId).lean().exec();
 
   if (!offer) {
@@ -71,7 +98,7 @@ export async function createApplication(input: CreateApplicationInput, user: Aut
       offerId: new Types.ObjectId(input.offerId),
       companyId: offer.companyId,
       studentId: new Types.ObjectId(user.id),
-      cvUrl: input.cvUrl,
+      cvUrl,
       cvKey: input.cvKey,
       coverLetter: input.coverLetter,
       status: 'applied',

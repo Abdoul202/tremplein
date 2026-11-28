@@ -5,7 +5,8 @@ import '../entities/application_page.dart';
 abstract interface class ApplicationsRepository {
   Future<Result<Application>> apply({
     required String offerId,
-    required String cvUrl,
+    String? cvUrl,
+    String? cvKey,
     String? coverLetter,
   });
 

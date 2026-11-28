@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>InternTrack — Rapport M4</title>
+<style>
+@page { size: A4; margin: 1.55cm 1.7cm; }
+body { font-family: "Liberation Sans", sans-serif; font-size: 9.4pt; line-height: 1.31; color: #202633; }
+h1 { font-size: 19pt; text-align: center; color: #2b4c7e; margin: 0 0 4pt; }
+h2 { font-size: 12.5pt; color: #2b4c7e; border-bottom: 1.6pt solid #2b4c7e; margin: 12pt 0 5pt; padding-bottom: 2pt; }
+h3 { font-size: 10.4pt; color: #355a90; margin: 8pt 0 3pt; }
+p { margin: 3pt 0 5pt; }
+ul, ol { margin: 3pt 0 6pt 0; padding-left: 16pt; }
+li { margin: 1.5pt 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 5pt 0 7pt; }
+th, td { border: 0.6pt solid #9aabbd; padding: 3.5pt 4pt; vertical-align: top; }
+th { background: #dfe8f3; color: #213a5c; }
+code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f1f4f8; }
+.subtitle { text-align: center; font-size: 10.5pt; color: #555; margin-bottom: 10pt; }
+.note { font-size: 8.3pt; color: #555; }
+.shots { width: 100%; border: 0; table-layout: fixed; }
+.shots td { border: 0; text-align: center; padding: 2pt; width: 50%; }
+.shots img { width: 4.35cm; border: 0.5pt solid #9aabbd; }
+.cap { font-size: 7.8pt; color: #555; margin: 2pt 0 6pt; }
+.pb { page-break-after: always; break-after: page; margin: 0; padding: 0; font-size: 1pt; line-height: 1pt; }
+.footer { text-align: center; font-size: 7.6pt; color: #777; margin-top: 10pt; }
+.tag { display: inline-block; background: #dfe8f3; color: #213a5c; padding: 1pt 5pt; font-size: 7.8pt; }
+</style>
+</head>
+<body>
+
+<h1>InternTrack — Rapport de soutenance M4</h1>
+<p class="subtitle">T15 — Advanced Mobile Development — destinataire : ingénieur amené à reprendre le projet<br />Équipe : 5 membres, noms à remplacer avant la soutenance</p>
+
+<h2>1. Ce que fait le produit</h2>
+<p>InternTrack remplace les offres de stage envoyées par e-mail et les candidatures suivées dans des fils de discussion par un parcours mobile unique. Une entreprise publie une offre, un étudiant postule avec un CV PDF, un recruteur fait avancer le pipeline et planifie des entretiens, et le coordinateur scolaire consulte les placements agrégés. Les règles métier sont appliquées côté serveur : une candidature par offre et par étudiant, un recruteur limité à sa compagnie, un étudiant limité à ses propres candidatures.</p>
+<p><b>Acteurs.</b> <b>Student</b> : recherche, détail, dépôt du CV, suivi du statut, confirmation ou refus d’un entretien. <b>Recruiter</b> : publication d’offres pour sa <code>companyId</code>, pipeline filtrable, transitions de statut, proposition et annulation d’entretiens. <b>Coordinator</b> : validation d’offres, lecture des candidatures en participant et agrégation MongoDB des placements.</p>
+
+<table class="shots"><tr>
+<td><img src="screenshots/01-offers.png" alt="Liste des offres" /><p class="cap">Écran 1 — Liste des offres : recherche textuelle, cartes, durée et statut. Maquette à remplacer.</p></td>
+<td><img src="screenshots/02-offer-detail.png" alt="Détail d’une offre" /><p class="cap">Écran 2 — Détail d’une offre : entreprise, chips et description. Maquette à remplacer.</p></td>
+</tr></table>
+<p class="note">Les images sont des maquettes générées depuis les écrans implémentés ; voir <code>docs/screenshots/README.md</code>. Les filtres <code>field</code>, <code>city</code>, <code>status</code> et le tri existent dans l’API, mais l’application mobile ne expose pour l’instant qu’une recherche textuelle débouncée.</p>
+
+<p class="pb">&nbsp;</p>
+
+<h2>1.1 Parcours et états visibles</h2>
+<p>Le parcours étudiant est : connexion → recherche → détail → dépôt d’un PDF signé → candidature → suivi du statut → réponse à une invitation d’entretien. Le parcours recruteur est : connexion → pipeline filtré → détail d’une candidature → changement de statut optimiste → proposition d’entretien. Le coordinateur ouvre directement la vue « Placements » depuis la navigation.</p>
+
+<table class="shots"><tr>
+<td><img src="screenshots/03-applications-optimistic.png" alt="Candidatures avec statut optimiste" /><p class="cap">Écran 3 — Candidatures : filtre par statut et mise à jour optimiste avec rollback.</p></td>
+<td><img src="screenshots/04-recruiter-pipeline.png" alt="Pipeline recruteur" /><p class="cap">Écran 4 — Pipeline recruteur : seules les candidatures de la compagnie du token sont listées.</p></td>
+</tr></table>
+
+<p>Chaque écran de données distingue quatre états : chargement (squelettes), vide (illustration + action), erreur avec « Réessayer » et contenu (<code>core/ui/state_widgets.dart</code>). Les listes sont paginées et les erreurs 422 sont affichées à côté du champ concerné, notamment <code>cvUrl</code>, <code>cvKey</code> et <code>coverLetter</code>. Le cache-then-network des offres affiche un bandeau « Données disponibles hors ligne » lorsque le réseau échute après une lecture du cache.</p>
+<p><b>Périmètre M4 livré.</b> Auth et refresh concurrencé, offres en cache, candidatures, entretiens, pipeline recruteur, agrégation coordinateur, upload signé, CI et documentation. <b>Hors périmètre.</b> Notifications push, temps réel, paiement, i18n complète, édition de candidature après dépôt et captures réelles sur téléphone.</p>
+
+<p class="pb">&nbsp;</p>
+
+<h2>2. Architecture de l’API et de l’application</h2>
+<h3>2.1 API : couches et ressources</h3>
+<p>L’API Node.js 24 / Express 5 est organisée en modules <code>auth</code>, <code>companies</code>, <code>offers</code>, <code>uploads</code>, <code>applications</code>, <code>interviews</code> et <code>coordinator</code>. Chaque module suit routes → controllers → services → modèles Mongoose (<code>api/src/app.ts</code> monte les routeurs sous <code>/api/v1</code>). Les schémas Zod valident body, query et params en mode <em>strip</em> (<code>api/src/shared/validate.ts:27</code>) ; les DTO (<code>toUserDto</code>, <code>toOfferDto</code>, <code>toApplicationDto</code>) contrôlent les champs sortants. Une seule forme d’erreur <code>{ error: { code, message, details? } }</code> est produite par <code>api/src/shared/errors.ts</code>.</p>
+<img src="architecture-system.png" alt="Architecture système" style="width: 10.5cm; display: block; margin: 5pt auto;" />
+<p><b>Collections.</b> <code>users</code>, <code>companies</code>, <code>offers</code>, <code>applications</code>, <code>interviews</code>, <code>refreshTokens</code> et <code>uploads</code>. Les références sont utilisées pour les relations à cycles de vie distincts ; <code>companyName</code> est dénormalisé dans <code>offers</code> pour éviter une jointure à chaque liste. <code>companyId</code> est dupliqué dans <code>applications</code> pour rendre l’autorisation recruteur O(1). Index notables : <code>users.email</code> unique, <code>applications(offerId, studentId)</code> unique, <code>applications(companyId, status)</code>, <code>offers(field, city, status)</code>, TTL sur <code>refreshTokens.expiresAt</code>.</p>
+<p><b>Configuration et exploitation.</b> <code>api/src/config/env.ts</code> valide les secrets et variables au démarrage ; <code>UPLOAD_SIGNING_SECRET</code> est obligatoire en production. Docker Compose + Caddy fournissent HTTPS, en-têtes de sécurité et <code>/api/v1/health</code>. Le script <code>api/scripts/seed.ts</code> crée une compagnie, huit offres, six candidatures et deux entretiens avec trois comptes de démonstration.</p>
+
+<p class="pb">&nbsp;</p>
+
+<h3>2.2 Application : couches et composition</h3>
+<p>La structure est feature-first. Le domaine contient entités et contrats de dépôt sans Flutter ni Dio. La couche data implémente les dépôts, convertit les erreurs en <code>Failure</code> une seule fois via <code>FailureMapper</code>, et gère le cache <code>shared_preferences</code> et les jetons <code>flutter_secure_storage</code>. La présentation ne contient que des BLoC/Cubit et des widgets. <code>core/di/service_locator.dart</code> est l’unique composition root : <code>get_it</code> y enregistre les singletons de données puis les factories de blocs.</p>
+<img src="architecture-layers.png" alt="Architecture en couches" style="width: 9.2cm; display: block; margin: 5pt auto;" />
+<p><b>Navigation.</b> <code>go_router</code> utilise un <code>refreshListenable</code> branché sur <code>AuthBloc</code>. <code>RouteAccess.redirect</code> renvoie vers <code>/splash</code> tant que l’état est inconnu, vers <code>/login</code> si l’utilisateur est déconnecté, et vers <code>/offers</code> si le rôle n’a pas accès à la route. La barre d’onglets est calculée par rôle : Offres + Candidatures pour l’étudiant, Offres + Pipeline pour le recruteur, Offres + Placements pour le coordinateur.</p>
+
+<h3>2.3 Conservé du lab, changé, et pourquoi</h3>
+<table>
+<tr><th>Conservé du lab</th><th>Changé pour InternTrack</th><th>Raison</th></tr>
+<tr><td>Couche <code>core</code> : validation Zod, erreurs, hachage Argon2id, JWT, middleware <code>requireAuth</code>.</td><td>Ajout de <code>tokenVersion</code>, rotation atomique et sessions révoquables par appareil.</td><td>Répondre aux questions de soutenance sur trois refresh concurrents et garder la révocation locale.</td></tr>
+<tr><td>Architecture Flutter en trois couches, contrats de dépôt et <code>get_it</code>.</td><td>Nouveaux domaines offres, candidatures, entretiens, placements et upload.</td><td>Le projet porte quatre ressources liées, pas une seule liste de todos.</td></tr>
+<tr><td>AuthBloc, route guard et states chargement/vide/erreur/contenu.</td><td>Rôle explicite <code>student / recruiter / coordinator</code> et destinations par rôle.</td><td>La règle métier centrale est le périmètre entreprise du recruteur.</td></tr>
+<tr><td>Cache-then-network et refresh concurrent.</td><td><code>watchOffers()</code> émet cache puis réseau ; <code>Completer</code> unique dans <code>ApiClient</code>.</td><td>Démarrage hors ligne et une seule requête <code>/auth/refresh</code> malgré plusieurs 401.</td></tr>
+<tr><td>Tests BLoC et CI typecheck/test/analyze.</td><td>Transformers <code>droppable()</code> et debounce 350 ms, tests des transitions et du rollback.</td><td>Exigences F8/F11 du projet book et fiabilité des listes paginées.</td></tr>
+</table>
+
+<p class="pb">&nbsp;</p>
+
+<h2>3. Sécurité</h2>
+<h3>3.1 Flux d’authentification</h3>
+<ol>
+<li><code>register</code> force le rôle <code>student</code>, normalise l’email, hache le mot de passe avec Argon2id et crée un <code>refreshToken</code>. <code>login</code> vérifie le mot de passe puis émet le même couple.</li>
+<li><b>Access token</b> JWT signé avec <code>JWT_ACCESS_SECRET</code>, 15 min, payload <code>sub/role/tokenVersion/type=access</code>. Chaque requête protégée le vérifie puis recharge l’utilisateur et compare <code>tokenVersion</code> (<code>api/src/shared/auth.ts:29</code>).</li>
+<li><b>Refresh token</b> JWT 7 j signé avec un secret distinct, avec <code>jti</code>. Seul son hash SHA-256 est stocké dans <code>refreshTokens</code>, avec TTL MongoDB. <code>refresh</code> réclame la session avec <code>findOneAndUpdate({ revokedAt: null, expiresAt: { $gt: now } })</code> : la réutilisation d’un ancien token échoue (401).</li>
+<li><code>logout</code> révoque la session courante ou toutes les sessions actives de l’utilisateur. Côté mobile, <code>ApiClient</code> garde un seul <code>Completer</code> en vol, sauvegarde le nouveau couple et rejoue la requête d’origine une fois ; en cas d’échec il efface les jetons et notifie <code>AuthBloc</code>.</li>
+</ol>
+<h3>3.2 Règles d’autorisation</h3>
+<ul>
+<li><b>Rôle.</b> <code>requireAuth('student' | 'recruiter' | 'coordinator')</code> protège les endpoints ; <code>requireAuth()</code> exige simplement une session valide. Le routeur mobile applique les mêmes frontières, mais n’est jamais une mesure de sécurité.</li>
+<li><b>Objet.</b> <code>canReadApplication()</code> autorise le coordinateur, l’étudiant propriétaire ou le recruteur dont <code>companyId</code> equals celui de la candidature. <code>isCompanyRecruiter()</code> conditionne tout changement de statut et toute proposition d’entretien.</li>
+<li><b>Offres.</b> Un recruteur ne peut créer/modifier/supprimer que les offres de sa compagnie ; le coordinateur peut toutes les modifier et valider. La suppression est refusée s’il existe des candidatures (409).</li>
+<li><b>Candidatures et entretiens.</b> transitions explicites dans <code>status.ts</code> ; une seule candidature acceptée par offre ; l’étudiant confirme/refuse, le recruteur annule. Les mises à jour utilisent <code>findOneAndUpdate</code> avec l’ancien statut comme filtre (409 en cas de concurrence).</li>
+<li><b>CV.</b> <code>downloadCv()</code> autorise le propriétaire, le recruteur ayant une candidature liée dans sa compagnie, ou le coordinateur si une candidature référence la clé. Un étudiant ne peut référencer à <code>POST /applications</code> qu’un upload <code>completed</code> dont il est propriétaire.</li>
+</ul>
+
+<p class="pb">&nbsp;</p>
+
+<h3>3.3 Risques OWASP API et défenses concrètes</h3>
+<table>
+<tr><th>Risque</th><th>Défense implémentée</th><th>Où le vérifier</th></tr>
+<tr><td><b>API1 — Broken Object Level Authorization</b></td><td><code>canReadApplication</code>, filtres <code>studentId</code>/<code>companyId</code>, <code>downloadCv</code> par relation métier ; tests « user B cannot touch user A ».</td><td><code>applications/authorization.ts:4</code>, <code>uploads/uploads.service.ts:139</code>, <code>test/applications.test.ts:115</code></td></tr>
+<tr><td><b>API2 — Broken Authentication</b></td><td>Argon2id, secrets ≥ 32 chars, access 15 min, refresh haché et roté atomiquement, logout, <code>tokenVersion</code>.</td><td><code>auth/auth.service.ts:74</code>, <code>shared/token.ts:87</code></td></tr>
+<tr><td><b>API3 — Broken Object Property Level Authorization</b></td><td>Zod <em>strip</em> sur body/query/params et DTO explicites : un client ne peut pas injecter <code>role</code>, <code>studentId</code> ou <code>companyId</code>.</td><td><code>shared/validate.ts:27</code>, <code>applications/applications.service.ts:75</code></td></tr>
+<tr><td><b>API4 — Unrestricted Resource Consumption</b></td><td>Pagination <code>limit ≤ 50</code>, body JSON 1 Mo, body PDF 5 Mo, rate limit 100 requêtes/15 min sur <code>/auth</code>.</td><td><code>shared/pagination.ts</code>, <code>app.ts:14</code>, <code>uploads/schema.ts:4</code></td></tr>
+<tr><td><b>API5 — Broken Function Level Authorization</b></td><td>Gardes de rôle sur création offres, validation, listes <code>mine</code>/<code>company</code>, changement de statut, coordination.</td><td><code>applications/applications.routes.ts:16</code>, <code>offers/offers.routes.ts</code></td></tr>
+<tr><td><b>API6 — Unrestricted Access to Sensitive Business Flows</b></td><td>Dépôt unique par offre, offre « published/validated » seulement, table de transitions, unicité de l’acceptation et verrou optimiste.</td><td><code>applications/status.ts:3</code>, <code>applications/applications.service.ts:158</code></td></tr>
+<tr><td><b>API7 — SSRF</b></td><td>Le serveur ne télécharge jamais <code>cvUrl</code> : c’est une chaîne de repli stockée et affichée, pas une cible de requête. Aucun champ utilisateur n’est utilisé comme URL sortante.</td><td><code>applications/applications.service.ts:30</code></td></tr>
+<tr><td><b>API8 — Security Misconfiguration</b></td><td>Validation de l’environnement au démarrage, <code>helmet()</code>, <code>x-powered-by</code> désactivé, HTTPS Caddy, secrets hors Git, healthcheck. <b>Reste à durcir :</b> <code>cors()</code> est aujourd’hui permissif.</td><td><code>config/env.ts:17</code>, <code>app.ts:27</code>, <code>Caddyfile</code></td></tr>
+<tr><td><b>API10 — Unsafe Consumption of APIs</b></td><td>Aucune API tierce consommée par le serveur ; toutes les entrées sont validées avant usage. Le nom de fichier du CV est régénéré côté serveur, jamais pris tel quel dans le chemin disque.</td><td><code>uploads/uploads.service.ts:63</code>, <code>uploads/schema.ts:6</code></td></tr>
+</table>
+<p class="note">Le stockage local des PDF reste un point d’attention : <code>resolveUploadPath()</code> vérifie que le chemin résolu reste sous <code>UPLOAD_DIR</code>, mais une solution objet serait plus sûre et plus scalable.</p>
+
+<p class="pb">&nbsp;</p>
+
+<h2>4. Gestion d’état : deux blocs en détail</h2>
+<h3>4.1 OfferListBloc — recherche débouncée et cache-then-network</h3>
+<p><span class="tag">Pourquoi un Bloc plutôt qu’un Cubit</span> il reçoit trois types d’événements et doit appliquer un transformer métier à la recherche. Le dépôt expose <code>Stream&lt;OfferLoadResult&gt;</code> : la première émission vient du cache, la suivante du réseau.</p>
+<table>
+<tr><th>Événements</th><th>États</th><th>Transformer</th></tr>
+<tr><td><code>OfferListStarted</code>, <code>OfferListRefreshed</code>, <code>SearchChanged(query)</code>.</td><td><code>initial, loading, empty, error, content</code> + <code>offers, query, failure, fromCache</code>.</td><td><code>_debouncedSearch(350ms)</code> = <code>_DebounceTransformer</code> → <code>distinct()</code> → <code>_switchLatest</code>.</td></tr>
+</table>
+<ol>
+<li><code>_load()</code> émet d’abord <code>loading</code> avec la nouvelle requête, aucun résultat et <code>fromCache=false</code>, puis consomme le flux du dépôt avec <code>emit.forEach</code>.</li>
+<li>Résultat du cache non vide → <code>content</code> avec <code>fromCache=true</code> ; cache vide → on reste en <code>loading</code> en attendant le réseau. Résultat réseau vide → <code>empty</code> ; échec réseau → <code>error</code> avec le <code>Failure</code> mappé.</li>
+<li>Si le cache contenait des offres et que le rafraîchissement échoue, l’état <code>error</code> conserve <code>offers</code> : l’écran affiche la bannière d’erreur au-dessus de la liste et garde les données consultables.</li>
+<li>Le transformer attend 350 ms après la dernière frappe, ignore une query identique à la précédente et annule le <emph>mapping</emph> précédent : taper « data » puis « datas » ne déclenche qu’une seule requête utile.</li>
+</ol>
+<p><b>Tests.</b> quatre <code>blocTest</code> : cache puis réseau, liste vide, échec réseau avec conservation du cache, et debounce 350 ms avec vérification <code>called(1)</code>.</p>
+
+<h3>4.2 ApplicationDetailBloc — mise à jour optimiste et rollback</h3>
+<p>Ce bloc est utilisé par les trois rôles pour lire une candidature ; les actions de changement de statut ne sont affichées que pour le recruteur dans <code>application_detail_screen.dart:146</code>. Les transitions affichées viennent de <code>ApplicationStatus.allowedTransitions</code>, miroir de la table serveur.</p>
+<table>
+<tr><th>Événements</th><th>États</th><th>Transformer</th></tr>
+<tr><td><code>ApplicationDetailStarted(id)</code>, <code>ApplicationDetailRefreshed(id)</code>, <code>ApplicationStatusChangeRequested(id, status)</code>.</td><td><code>initial, loading, content, error</code> + <code>application, isUpdating, failure</code>.</td><td>Aucun transformer personnalisé : les handlers sont séquentiels. Le garde-fou <code>state.isUpdating</code> ignore un second changement pendant le premier.</td></tr>
+</table>
+<ol>
+<li><code>_load()</code> efface le failure, passe en <code>loading</code>, puis publie <code>content</code> avec l’entité ou <code>error</code> avec le <code>Failure</code>.</li>
+<li><code>_onStatusChanged()</code> mémorise <code>previous</code>, émet immédiatement une copie de l’entité avec le nouveau statut et <code>isUpdating=true</code> : l’UI réagit sans attendre le serveur.</li>
+<li>Si le dépôt renvoie <code>Success</code>, l’entité serveur remplace l’entité optimiste et <code>isUpdating</code> repasse à false. En cas de <code>Failure</code> (403, 422 ou réseau), l’état repasse à <code>content</code> avec <code>previous</code> et le failure : c’est le rollback. Un <code>BlocListener</code> affiche alors un SnackBar.</li>
+<li>La pagination, elle, utilise un autre bloc avec le transformer <code>droppable()</code> (<code>core/bloc/droppable.dart</code>) : les <code>LoadNextPage</code> arrivants sont ignorés tant que la page courante charge.</li>
+</ol>
+<p><b>Tests.</b> quatre <code>blocTest</code> : chargement réussi, chargement en échec, mise à jour optimiste confirmée et rollback sur <code>ForbiddenFailure</code>.</p>
+
+<p class="pb">&nbsp;</p>
+
+<h2>5. Tests : couverture, méthode et limites</h2>
+<p><b>API.</b> Vitest + Supertest + <code>mongodb-memory-server</code>, 28 tests d’intégration répartis en 8 fichiers : auth (6), companies/offers (8), applications (5), applications complémentaires (4), interviews (3), coordinator (2), uploads (4). Chaque suite démarre une base MongoDB en mémoire et la vide après chaque test. Les tests couvrent les statuts HTTP, le format d’erreur, la pagination, les filtres, la recherche, les transitions, l’unicité de la candidature, les règles de rôle et d’objet, la rotation des refresh tokens, l’agrégation et tout le flux de signature/upload/téléchargement du CV (signature forgée, expiration, MIME, taille, réutilisation, propriété du fichier).</p>
+<p><b>Application.</b> <code>flutter test</code> avec <code>bloc_test</code> et <code>mocktail</code> : 38 <code>blocTest</code> pour les dix blocs/cubits contenant de la logique et 11 tests unitaires pour les repositories, la source de données d’upload et <code>RouteAccess</code>. Les repositories sont mockés : aucun test ne dépend d’un téléphone, d’un serveur réel ou d’une horloge non contrôlée. Les chemins succès et échec sont testés, y compris le debounce, le rollback optimiste, le refresh concurrent et les erreurs 403/413/415/422 de l’upload.</p>
+<p><b>CI.</b> <code>.github/workflows/ci.yml</code> exécute sur chaque PR : <code>npm ci</code>, <code>npm run typecheck</code>, <code>npm test</code>, <code>npm run build</code> pour l’API ; <code>flutter pub get</code>, <code>dart format --set-exit-if-changed lib test</code>, <code>flutter analyze</code>, <code>flutter test</code> pour l’app.</p>
+<p><b>Non testé, et pourquoi.</b> Pas de tests de widgets ni de tests end-to-end sur appareil : le projet book les classe en bonus et l’environnement de préparation ne disposait pas d’un téléphone avec l’APK. Les tests d’upload utilisent un serveur local en mémoire, pas Atlas ni un stockage objet réel : les accès cloud et les secrets ne peuvent pas être reproduits en CI. La concurrence sur les candidatures est couverte par l’index unique et un test de doublon séquentiel, pas par un test de 100 requêtes simultanées. Le fallback <code>cvUrl</code>, le rendu réel des maquettes et la performance réseau sur mobile restent à valider manuellement lors de la soutenance.</p>
+
+<p class="pb">&nbsp;</p>
+
+<h2>6. Fonctionnalité avancée : upload de CV par URL signée</h2>
+<h3>6.1 Design</h3>
+<p>L’étudiant sélectionne un PDF ≤ 5 Mo. Le mobile appelle <code>POST /uploads/cv/sign</code> avec <code>fileName</code>, <code>contentType: application/pdf</code> et <code>size</code>. L’API crée une clé <code>&lt;userId&gt;/&lt;uuid&gt;.pdf</code>, calcule une expiration à 15 minutes et un HMAC-SHA256 sur <code>key:expires:contentType</code>, enregistre une métadonnée <code>uploads</code> en statut <code>pending</code>, puis renvoie l’URL signée.</p>
+<p>Le mobile <code>PUT</code> les octets bruts sur cette URL avec un <code>http.Client</code> et un <code>StreamedRequest</code> par blocs de 64 Ko, ce qui fournit une progression réelle. L’API vérifie le <code>Content-Type</code>, la taille, l’expiration et la signature en <code>timingSafeEqual</code>, puis réclame l’upload avec <code>findOneAndUpdate({ key, status: 'pending' })</code> avant d’écrire le fichier sous <code>UPLOAD_DIR</code>. La candidature envoie ensuite <code>cvKey</code> au lieu de <code>cvUrl</code> ; l’API vérifie que l’upload est <code>completed</code>, au bon MIME et possédé par l’étudiant. Le téléchargement est protégé par les règles d’objet décrites en 3.2.</p>
+<img src="screenshots/05-cv-upload.png" alt="Formulaire d’upload" style="width: 4.2cm; display: block; margin: 5pt auto;" />
+<p class="cap" style="text-align:center;">Écran 5 — états du Cube : sélection, signature, progression, succès, erreur.</p>
+
+<h3>6.2 Difficultés rencontrées</h3>
+<ul>
+<li><b>Ne pas réécrire l’URL.</b> Dio ajoute ou normalise certains paramètres ; l’envoi final utilise donc <code>http.StreamedRequest</code> avec l’URL renvoyée telle quelle, y compris <code>expires</code> et <code>signature</code>. Un test dédié vérifie ce comportement avec une URL absolue.</li>
+<li><b>Éviter le double emploi.</b> Deux <code>PUT</code> concurrents avec la même URL ne doivent écrire qu’une fois : l’atomicité est obtenue par le <code>findOneAndUpdate</code> sur <code>status: 'pending'</code>, pas par un simple <code>findOne</code> puis <code>update</code>.</li>
+<li><b>Traversée de chemin.</b> La clé est validée par regex et <code>resolveUploadPath()</code> vérifie que le chemin résolu commence par <code>UPLOAD_DIR + séparateur</code>. Le nom affiché au téléchargement est dérivé de la clé serveur, jamais du nom fourni par le téléphone.</li>
+<li><b>Fallback et absence de driver objet.</b> <code>cvUrl</code> reste accepté comme chaîne pour les tests et les anciens parcours, mais aucun fichier n’est téléchargé par l’API. Le stockage est local : le driver S3 annoncé dans la documentation n’est pas encore implémenté, ce qui est une dette à combler avant une montée en charge.</li>
+</ul>
+
+<h2>7. Trois décisions à reprendre aujourd’hui</h2>
+<ol>
+<li><b>Stockage objet au lieu du disque local.</b> J’utiliserais un bucket S3-compatible avec URL signée en <code>PUT</code> et <code>GET</code>, le fichier ne transitant plus par le conteneur API. Le code actuel (<code>uploads.service.ts:46</code> et <code>:132</code>) dépend d’un volume partagé, casse en multi-réplicas et complique la rotation des secrets.</li>
+<li><b>CORS et durcissement explicites.</b> Je remplacerais <code>app.use(cors())</code> par une liste d’origines autorisées, avec une politique credentials définie, et j’ajouterais des tests de sécurité sur les en-têtes. L’API est aujourd’hui cors-ouvert, ce qui n’est pas cohérent avec le reste de la posture de sécurité.</li>
+<li><b>Transformers et états typés issus de bibliothèques maintenues.</b> Au lieu des implémentations maison <code>_DebounceTransformer</code>, <code>_switchLatest</code> et <code>droppable()</code>, j’utiliserais <code>bloc_concurrency</code>/<code>stream_transform</code> et des states <code>freezed</code> avec union scellée. Le comportement actuel est testé, mais davantage de code custom augmente le coût de reprise et le risque de fuite de souscription.</li>
+</ol>
+
+<p class="pb">&nbsp;</p>
+
+<h2>8. Contributions individuelles</h2>
+<p class="note"><b>Noms à remplacer :</b> les 5 membres sont volontairement anonymisés. Remplacer « Membre N » par le nom complet, le matricule, et chaque lien PR par le lien réel avant la soutenance.</p>
+<p><b>Membre 1 — [NOM À REMPLACER], Team lead.</b> J’ai coordonné le planning M0–M4, tenu l’issue board et intégré les branches sur <code>main</code> après revue. J’ai participé aux revues de l’API et de l’app, préparé le script de seed et les comptes de démonstration, et vérifié que le dépôt se lance en moins de dix minutes avec Docker Compose. Ma contribution principale est la coordinated des jalons et la documentation de reprise : <a href="https://github.com/ORG_A_REMPLACER/interntrack/pull/N_A_REMPLACER">PR principale — à remplacer</a>.</p>
+<p><b>Membre 2 — [NOM À REMPLACER], API lead.</b> J’ai conçu le modèle Mongoose et les indexes, écrit les couches routes/controllers/services des offres, candidatures et entretiens, et défini les tables de transitions. J’ai mis en place les tests d’intégration d’autorisation par objet et revu le flux d’auth (rotation, révocation, <code>tokenVersion</code>). Ma PR de référence porte sur les règles serveur et les tests : <a href="https://github.com/ORG_A_REMPLACER/interntrack/pull/N_A_REMPLACER">PR principale — à remplacer</a>.</p>
+<p><b>Membre 3 — [NOM À REMPLACER], App lead.</b> J’ai structuré le projet Flutter en feature-first, écrit le domaine pur, les contrats de dépôt et le composition root <code>get_it</code>, puis le routeur <code>go_router</code> avec garde par rôle. J’ai implémenté <code>OfferListBloc</code> et <code>ApplicationDetailBloc</code>, le mapping <code>Failure</code> et l’intercepteur de refresh concurrent. Ma PR principale est l’architecture et la navigation : <a href="https://github.com/ORG_A_REMPLACER/interntrack/pull/N_A_REMPLACER">PR principale — à remplacer</a>.</p>
+<p><b>Membre 4 — [NOM À REMPLACER], Quality lead.</b> J’ai écrit le workflow GitHub Actions, configuré <code>dart format</code>, <code>flutter analyze</code>, le typecheck TypeScript et l’exécution des suites de tests en CI. J’ai ajouté les tests des blocs de liste et de upload, vérifié les chemins d’erreur 403/413/415/422 et préparé la release. Ma PR principale concerne la CI et la stratégie de tests : <a href="https://github.com/ORG_A_REMPLACER/interntrack/pull/N_A_REMPLACER">PR principale — à remplacer</a>.</p>
+<p><b>Membre 5 — [NOM À REMPLACER], Product / UX lead.</b> J’ai écrit les histoires utilisateur, les maquettes et les états vides/erreur/contenu réutilisés dans <code>core/ui/state_widgets.dart</code>. J’ai travaillé les parcours étudiant et recruteur, les libellés français, l’accessibilité des chips et la lisibilité des statuts dans le pipeline. Ma PR principale regroupe les écrans et microcopies : <a href="https://github.com/ORG_A_REMPLACER/interntrack/pull/N_A_REMPLACER">PR principale — à remplacer</a>.</p>
+
+<h2>9. Intégrité académique et outils IA</h2>
+<p>Des assistants IA ont été utilisés pour le <b>scaffolding et le boilerplate</b> : création de la structure des dossiers, squelettes de modèles et de tests, rédaction initiale de passages de documentation et génération des maquettes PNG. Conformément aux règles du projet book, chaque ligne a été relue, comprise, adaptée au domaine InternTrack et testée par les membres de l’équipe ; personne n’a intégré du code qu’il ne saurait modifier en direct pendant la soutenance. Aucun code de groupe précédent ni projet trouvé en ligne n’a été recopié, et le lab a été réutilisé uniquement comme référence de structure, comme autorisé.</p>
+<p class="footer">InternTrack — soutenance M4 — 5 membres — rapport de reprise technique</p>
+
+</body>
+</html>

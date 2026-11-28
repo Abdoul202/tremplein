@@ -9,6 +9,7 @@ import { companiesRouter } from './modules/companies/companies.routes';
 import { coordinatorRouter } from './modules/coordinator/coordinator.routes';
 import { applicationInterviewsRouter, interviewsRouter } from './modules/interviews/interviews.routes';
 import { offersRouter } from './modules/offers/offers.routes';
+import { uploadsRouter } from './modules/uploads/uploads.routes';
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -26,7 +27,12 @@ export function createApp(): express.Express {
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors());
+  app.use('/api/v1/uploads', uploadsRouter);
   app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/v1/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
 
   app.use('/api/v1/auth', authLimiter, authRouter);
   app.use('/api/v1/companies', companiesRouter);
