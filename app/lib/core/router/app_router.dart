@@ -20,10 +20,14 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/coordinator/presentation/bloc/placement_bloc.dart';
 import '../../features/coordinator/presentation/screens/placement_screen.dart';
 import '../../features/offers/domain/entities/offer.dart';
+import '../../features/offers/presentation/bloc/my_offers_bloc.dart';
 import '../../features/offers/presentation/bloc/offer_list_bloc.dart';
 import '../../features/offers/presentation/bloc/offer_list_event.dart';
 import '../../features/offers/presentation/cubit/offer_detail_cubit.dart';
+import '../../features/offers/presentation/cubit/offer_form_cubit.dart';
+import '../../features/offers/presentation/screens/my_offers_screen.dart';
 import '../../features/offers/presentation/screens/offer_detail_screen.dart';
+import '../../features/offers/presentation/screens/offer_form_screen.dart';
 import '../../features/offers/presentation/screens/offer_list_screen.dart';
 import '../../features/recruiter/presentation/bloc/pipeline_bloc.dart';
 import '../../features/recruiter/presentation/cubit/interview_cubit.dart';
@@ -136,6 +140,21 @@ class AppRouter {
                 create: (_) =>
                     getIt<PipelineBloc>()..add(const PipelineStarted()),
                 child: const PipelineScreen(),
+              ),
+            ),
+            GoRoute(
+              path: '/recruiter/offers',
+              builder: (context, state) => BlocProvider<MyOffersBloc>(
+                create: (_) =>
+                    getIt<MyOffersBloc>()..add(const MyOffersStarted()),
+                child: const MyOffersScreen(),
+              ),
+            ),
+            GoRoute(
+              path: '/recruiter/offers/new',
+              builder: (context, state) => BlocProvider<OfferFormCubit>(
+                create: (_) => getIt<OfferFormCubit>(),
+                child: const OfferFormScreen(),
               ),
             ),
             GoRoute(

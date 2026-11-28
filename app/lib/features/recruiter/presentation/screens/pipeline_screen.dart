@@ -23,6 +23,24 @@ class _PipelineScreenState extends State<PipelineScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Candidatures de votre entreprise',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () => context.go('/recruiter/offers'),
+                icon: const Icon(Icons.work_outline),
+                label: const Text('Mes offres'),
+              ),
+            ],
+          ),
+        ),
         BlocBuilder<PipelineBloc, PipelineState>(
           buildWhen: (previous, current) => previous.filter != current.filter,
           builder: (context, state) {

@@ -61,6 +61,47 @@ class OffersRepositoryImpl implements OffersRepository {
     }
   }
 
+  @override
+  Future<Result<Offer>> createOffer({
+    required String title,
+    required String field,
+    required String city,
+    required int durationMonths,
+    required String description,
+  }) async {
+    try {
+      final offer = await _remote.createOffer(
+        title: title,
+        field: field,
+        city: city,
+        durationMonths: durationMonths,
+        description: description,
+      );
+      return Success<Offer>(offer);
+    } catch (error) {
+      return FailureResult<Offer>(FailureMapper.fromError(error));
+    }
+  }
+
+  @override
+  Future<Result<List<Offer>>> listMine() async {
+    try {
+      return Success<List<Offer>>(await _remote.listMine());
+    } catch (error) {
+      return FailureResult<List<Offer>>(FailureMapper.fromError(error));
+    }
+  }
+
+  @override
+  Future<Result<Offer>> closeOffer(String id) async {
+    try {
+      final offer = await _remote.closeOffer(id);
+      return Success<Offer>(offer);
+    } catch (error) {
+      return FailureResult<Offer>(FailureMapper.fromError(error));
+    }
+  }
+
   Future<void> _cacheQuietly(String query, List<OfferModel> offers) async {
     try {
       await _local.cacheOffers(query, offers);

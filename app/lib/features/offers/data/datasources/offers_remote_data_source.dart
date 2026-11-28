@@ -49,4 +49,47 @@ class OffersRemoteDataSource {
     }
     return OfferModel.fromJson(const <String, dynamic>{});
   }
+
+  Future<OfferModel> createOffer({
+    required String title,
+    required String field,
+    required String city,
+    required int durationMonths,
+    required String description,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      _offersPath,
+      data: <String, dynamic>{
+        'title': title,
+        'field': field,
+        'city': city,
+        'durationMonths': durationMonths,
+        'description': description,
+      },
+    );
+    return OfferModel.fromJson(response.data ?? const <String, dynamic>{});
+  }
+
+  Future<List<OfferModel>> listMine() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      _offersPath,
+      queryParameters: <String, dynamic>{'page': 1, 'limit': 50, 'mine': 1},
+    );
+    final items = response.data?['items'];
+    if (items is! List) {
+      return const <OfferModel>[];
+    }
+    return items
+        .whereType<Map>()
+        .map((item) => OfferModel.fromJson(Map<String, dynamic>.from(item)))
+        .toList(growable: false);
+  }
+
+  Future<OfferModel> closeOffer(String id) async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '$_offersPath/$id',
+      data: <String, dynamic>{'status': 'closed'},
+    );
+    return OfferModel.fromJson(response.data ?? const <String, dynamic>{});
+  }
 }

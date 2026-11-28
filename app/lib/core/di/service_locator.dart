@@ -23,8 +23,10 @@ import '../../features/offers/data/datasources/offers_local_data_source.dart';
 import '../../features/offers/data/datasources/offers_remote_data_source.dart';
 import '../../features/offers/data/repositories/offers_repository_impl.dart';
 import '../../features/offers/domain/repositories/offers_repository.dart';
+import '../../features/offers/presentation/bloc/my_offers_bloc.dart';
 import '../../features/offers/presentation/bloc/offer_list_bloc.dart';
 import '../../features/offers/presentation/cubit/offer_detail_cubit.dart';
+import '../../features/offers/presentation/cubit/offer_form_cubit.dart';
 import '../../features/recruiter/presentation/bloc/pipeline_bloc.dart';
 import '../../features/recruiter/presentation/cubit/interview_cubit.dart';
 import '../../features/upload/data/datasources/cv_file_picker_data_source.dart';
@@ -110,6 +112,12 @@ Future<void> configureDependencies() async {
     )
     ..registerFactory<OfferDetailCubit>(
       () => OfferDetailCubit(offersRepository: getIt<OffersRepository>()),
+    )
+    ..registerFactory<OfferFormCubit>(
+      () => OfferFormCubit(getIt<OffersRepository>()),
+    )
+    ..registerFactory<MyOffersBloc>(
+      () => MyOffersBloc(getIt<OffersRepository>()),
     )
     ..registerFactory<ApplicationListBloc>(
       () => ApplicationListBloc(getIt<ApplicationsRepository>()),

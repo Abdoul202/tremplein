@@ -26,4 +26,16 @@ abstract interface class OffersRepository {
   });
 
   Future<Result<Offer>> getOfferById(String id);
+
+  Future<Result<Offer>> createOffer({
+    required String title,
+    required String field,
+    required String city,
+    required int durationMonths,
+    required String description,
+  });
+
+  Future<Result<List<Offer>>> listMine();
+
+  Future<Result<Offer>> closeOffer(String id);
 }
