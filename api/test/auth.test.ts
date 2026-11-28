@@ -104,6 +104,86 @@ describe('auth', () => {
     expect(afterLogout.status).toBe(401);
   });
 
+  it('registers a recruiter with their own company', async () => {
+    const response = await api()
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'recruiter-self@test.local',
+        password: 'Test12345!',
+        fullName: 'Self Recruiter',
+        accountType: 'recruiter',
+        companyName: 'Self Company',
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.user.role).toBe('recruiter');
+    expect(response.body.user.companyId).toBeTypeOf('string');
+
+    const companies = await api()
+      .get('/api/v1/companies')
+      .set('Authorization', authHeader(response.body.accessToken));
+    expect(companies.status).toBe(200);
+    expect(companies.body.total).toBe(1);
+    expect(companies.body.items[0].name).toBe('Self Company');
+    expect(companies.body.items[0].recruiterIds).toContain(response.body.user.id);
+
+    const offer = await api()
+      .post('/api/v1/offers')
+      .set('Authorization', authHeader(response.body.accessToken))
+      .send({
+        title: 'Stage recruteur autonome',
+        field: 'Development',
+        city: 'Paris',
+        durationMonths: 6,
+        description: 'Offer created right after self-registration',
+      });
+    expect(offer.status).toBe(201);
+    expect(offer.body.companyId).toBe(response.body.user.companyId);
+  });
+
+  it('rejects recruiter registration without a company name with 422', async () => {
+    const response = await api()
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'recruiter-nocompany@test.local',
+        password: 'Test12345!',
+        fullName: 'No Company Recruiter',
+        accountType: 'recruiter',
+      });
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.details.fieldErrors).toHaveProperty('companyName');
+  });
+
+  it('rejects recruiter registration for an existing company name with 409', async () => {
+    // The existing company is created by a first recruiter registration; the coordinator
+    // attach flow is exercised in the admin console tests.
+    const first = await api()
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'first-recruiter@test.local',
+        password: 'Test12345!',
+        fullName: 'First Recruiter',
+        accountType: 'recruiter',
+        companyName: 'Existing Company',
+      });
+    expect(first.status).toBe(201);
+
+    const second = await api()
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'second-recruiter@test.local',
+        password: 'Test12345!',
+        fullName: 'Second Recruiter',
+        accountType: 'recruiter',
+        companyName: 'existing company',
+      });
+
+    expect(second.status).toBe(409);
+    expect(second.body.error.code).toBe('CONFLICT');
+  });
+
   it('protects /me and returns the current user with an access token', async () => {
     const registered = await registerUser({ email: 'me@test.local', fullName: 'Me User' });
 

@@ -2,6 +2,8 @@ import { Types } from 'mongoose';
 import { apiError, isDuplicateKeyError } from '../../shared/errors';
 import { hashPassword, verifyPassword } from '../../shared/password';
 import { hashToken, issueTokens, tokenExpiration, verifyRefresh, type TokenPair } from '../../shared/token';
+import { escapeRegex } from '../../shared/pagination';
+import { CompanyModel, type Company } from '../companies/company.model';
 import { RefreshSessionModel } from './refreshSession.model';
 import { toUserDto, UserModel, type User, type UserDto } from '../users/user.model';
 
@@ -9,6 +11,8 @@ export interface RegisterInput {
   email: string;
   password: string;
   fullName: string;
+  accountType: 'student' | 'recruiter';
+  companyName?: string;
 }
 
 export interface LoginInput {
@@ -36,13 +40,22 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
     throw apiError('CONFLICT', 'Email is already registered');
   }
 
+  if (input.accountType === 'recruiter') {
+    const namePattern = new RegExp(`^${escapeRegex(input.companyName ?? '')}$`, 'i');
+    const companyTaken = await CompanyModel.exists({ name: namePattern });
+
+    if (companyTaken) {
+      throw apiError('CONFLICT', 'A company with this name already exists; ask the coordinator to attach you to it');
+    }
+  }
+
   let user: User;
   try {
     user = await UserModel.create({
       email,
       passwordHash: await hashPassword(input.password),
       fullName: input.fullName,
-      role: 'student',
+      role: input.accountType,
       tokenVersion: 0,
     });
   } catch (error) {
@@ -50,6 +63,25 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       throw apiError('CONFLICT', 'Email is already registered');
     }
     throw error;
+  }
+
+  if (input.accountType === 'recruiter') {
+    let company: Company;
+    try {
+      company = await CompanyModel.create({
+        name: input.companyName,
+        recruiterIds: [user._id],
+        createdBy: user._id,
+      });
+    } catch (error) {
+      if (isDuplicateKeyError(error)) {
+        throw apiError('CONFLICT', 'A company with this name already exists; ask the coordinator to attach you to it');
+      }
+      throw error;
+    }
+
+    await UserModel.updateOne({ _id: user._id }, { $set: { companyId: company._id } }).exec();
+    user.companyId = company._id;
   }
 
   const tokens = issueTokens({ id: String(user._id), role: user.role, tokenVersion: user.tokenVersion });
