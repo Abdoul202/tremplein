@@ -80,6 +80,24 @@ Signed CV uploads use HMAC-SHA256 over `key:expires:contentType` with a 15-minut
 
 ## Deploy
 
+### Option A — Vercel (serverless, MongoDB Atlas)
+
+1. On [vercel.com](https://vercel.com), **Add New Project → Import** the GitHub repo, and set **Root Directory = `api`**.
+2. Set the environment variables (Project → Settings → Environment Variables):
+
+| Variable | Value |
+| --- | --- |
+| `MONGODB_URI` | your Atlas `mongodb+srv://…/tremplin` URI |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `UPLOAD_SIGNING_SECRET` | three distinct secrets ≥ 32 chars (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
+| `NODE_ENV` | `production` (makes `UPLOAD_SIGNING_SECRET` mandatory) |
+| `STORAGE_DRIVER` | `mongo` — Vercel's filesystem is ephemeral, so signed CV uploads persist in Atlas instead of disk |
+
+3. Deploy. All routes (`/api/v1/*` and `/admin`) are routed to the serverless entry `api/api/index.ts` by `api/vercel.json`; the Mongoose connection is cached across warm invocations.
+4. Seed once from a machine with Atlas access: `cd api && npm run seed`.
+5. Point the mobile app at it: `flutter run --dart-define=API_URL=https://<project>.vercel.app/api/v1`.
+
+### Option B — Docker Compose (VPS)
+
 From the repository root:
 
 ```bash
