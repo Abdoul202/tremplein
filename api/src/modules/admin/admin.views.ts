@@ -80,6 +80,19 @@ const STYLES = `
   .login-box { max-width: 400px; margin: 72px auto; }
   .login-box h1 { margin-top: 0; }
   .muted { color: var(--text-muted); font-size: 13px; }
+  .kpi .kpi-hint { display: block; color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+  a.kpi-link { text-decoration: none; color: var(--text); border-color: var(--brand); }
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { width: 130px; flex-shrink: 0; }
+  .bar-track { flex: 1; background: var(--muted); border-radius: 999px; height: 14px; overflow: hidden; }
+  .bar-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), #38BDF8); border-radius: 999px; }
+  .bar-count { flex-shrink: 0; font-size: 13px; }
+  .recent { display: flex; flex-direction: column; }
+  .recent-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .recent-row:last-child { border-bottom: 0; }
+  .recent-main { font-weight: 600; }
+  .recent-side { display: flex; align-items: center; gap: 10px; }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
   }
@@ -369,38 +382,116 @@ export interface StatBucket {
   count: number;
 }
 
+function sumBuckets(buckets: StatBucket[]): number {
+  return buckets.reduce((total, bucket) => total + bucket.count, 0);
+}
+
+function bucketCount(buckets: StatBucket[], label: string): number {
+  return buckets.find((bucket) => bucket.label === label)?.count ?? 0;
+}
+
+function bars(buckets: StatBucket[], total: number): string {
+  const max = buckets.reduce((max, bucket) => Math.max(max, bucket.count), 0);
+  if (max === 0) {
+    return '<p class="muted">Aucune donnée.</p>';
+  }
+  return `<div class="bars">${buckets
+    .map((bucket) => {
+      const width = Math.max(4, Math.round((bucket.count / max) * 100));
+      const share = total > 0 ? Math.round((bucket.count / total) * 100) : 0;
+      return `
+        <div class="bar-row">
+          <span class="bar-label">${chip(bucket.label)}</span>
+          <span class="bar-track"><span class="bar-fill" style="width:${width}%"></span></span>
+          <span class="num bar-count">${esc(bucket.count)} <span class="muted">(${share}%)</span></span>
+        </div>`;
+    })
+    .join('')}</div>`;
+}
+
 export function dashboardPage(
-  stats: { offers: StatBucket[]; applications: StatBucket[]; students: number; recruiters: number; companies: number },
+  stats: {
+    offers: StatBucket[];
+    applications: StatBucket[];
+    students: number;
+    recruiters: number;
+    companies: number;
+  },
+  recent: ApplicationRow[],
   csrf: string,
   options: Omit<PageOptions, 'title' | 'active' | 'body'>,
 ): string {
+  void csrf;
+  const offersTotal = sumBuckets(stats.offers);
+  const applicationsTotal = sumBuckets(stats.applications);
+  const accepted = bucketCount(stats.applications, 'accepted');
+  const drafts = bucketCount(stats.offers, 'draft');
+  const acceptanceRate = applicationsTotal > 0 ? Math.round((accepted / applicationsTotal) * 100) : null;
+  const updated = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const updatedAt = `${pad(updated.getDate())}/${pad(updated.getMonth() + 1)} ${pad(updated.getHours())}:${pad(updated.getMinutes())}`;
+
   const body = `
-    <h1>Tableau de bord</h1>
+    <h1>Tableau de bord <span class="muted">· mis à jour ${esc(updatedAt)}</span></h1>
     <div class="grid">
-      <div class="stat"><span class="label">Étudiants</span><b>${esc(stats.students)}</b></div>
-      <div class="stat"><span class="label">Recruteurs</span><b>${esc(stats.recruiters)}</b></div>
-      <div class="stat"><span class="label">Entreprises</span><b>${esc(stats.companies)}</b></div>
+      <div class="stat kpi">
+        <span class="label">Candidatures</span>
+        <b>${esc(applicationsTotal)}</b>
+        <span class="kpi-hint">${esc(stats.students)} étudiant(s) inscrit(s)</span>
+      </div>
+      <div class="stat kpi">
+        <span class="label">Offres</span>
+        <b>${esc(offersTotal)}</b>
+        <span class="kpi-hint">${esc(stats.companies)} entreprise(s)</span>
+      </div>
+      <div class="stat kpi">
+        <span class="label">Taux d'acceptation</span>
+        <b>${acceptanceRate === null ? '—' : `${acceptanceRate}%`}</b>
+        <span class="kpi-hint">${esc(accepted)} acceptée(s)</span>
+      </div>
+      ${
+        drafts > 0
+          ? `<a class="stat kpi kpi-link" href="/admin/offers">
+              <span class="label">Offres à valider</span>
+              <b>${esc(drafts)}</b>
+              <span class="kpi-hint">Traiter →</span>
+            </a>`
+          : `<div class="stat kpi">
+              <span class="label">Offres à valider</span>
+              <b>0</b>
+              <span class="kpi-hint">Rien en attente</span>
+            </div>`
+      }
     </div>
     <div class="card">
       <h2 style="margin-top:0">Offres par statut</h2>
-      ${
-        stats.offers.length === 0
-          ? '<p class="muted">Aucune offre.</p>'
-          : `<div class="grid">${stats.offers
-              .map((s) => `<div class="stat"><span class="label">${chip(s.label)}</span><b>${esc(s.count)}</b></div>`)
-              .join('')}</div>`
-      }
+      ${bars(stats.offers, offersTotal)}
     </div>
     <div class="card">
       <h2 style="margin-top:0">Candidatures par statut</h2>
+      ${bars(stats.applications, applicationsTotal)}
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Dernières candidatures</h2>
       ${
-        stats.applications.length === 0
-          ? '<p class="muted">Aucune candidature.</p>'
-          : `<div class="grid">${stats.applications
-              .map((s) => `<div class="stat"><span class="label">${chip(s.label)}</span><b>${esc(s.count)}</b></div>`)
-              .join('')}</div>`
+        recent.length === 0
+          ? '<p class="muted">Aucune candidature reçue.</p>'
+          : `<div class="recent">${recent
+              .map(
+                (row) => `
+                  <div class="recent-row">
+                    <div>
+                      <div class="recent-main">${esc(row.studentFullName)}</div>
+                      <div class="muted">${esc(row.offerTitle)} · ${esc(row.companyName)}</div>
+                    </div>
+                    <div class="recent-side">${chip(row.status)} <span class="num muted">${esc(row.createdAt)}</span></div>
+                  </div>`,
+              )
+              .join('')}</div>
+        <p><a class="btn" href="/admin/applications">Toutes les candidatures</a></p>`
       }
-    </div>`;
+    </div>
+    <p class="muted">Communauté : ${esc(stats.students)} étudiant(s) · ${esc(stats.recruiters)} recruteur(s) · ${esc(stats.companies)} entreprise(s)</p>`;
 
   return page({ ...options, title: 'Tableau de bord', active: '/admin', body });
 }

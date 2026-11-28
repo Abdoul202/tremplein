@@ -123,7 +123,7 @@ export const logout: RequestHandler = (req, res) => {
 
 export const dashboard: RequestHandler = async (req, res, next) => {
   try {
-    const [offerBuckets, applicationBuckets, students, recruiters, companies] = await Promise.all([
+    const [offerBuckets, applicationBuckets, students, recruiters, companies, recentPage] = await Promise.all([
       OfferModel.aggregate<{ _id: string; count: number }>([
         { $group: { _id: '$status', count: { $sum: 1 } } },
         { $sort: { _id: 1 } },
@@ -135,7 +135,19 @@ export const dashboard: RequestHandler = async (req, res, next) => {
       UserModel.countDocuments({ role: 'student' }).exec(),
       UserModel.countDocuments({ role: 'recruiter' }).exec(),
       CompanyModel.countDocuments().exec(),
+      paginate(ApplicationModel, {}, 1, 5, { createdAt: -1 }).catch(() => null),
     ]);
+
+    const recent: ApplicationRow[] = recentPage
+      ? recentPage.items.map(toApplicationDto).map((dto) => ({
+          id: dto.id,
+          offerTitle: dto.offerTitle,
+          companyName: dto.companyName,
+          studentFullName: dto.studentFullName,
+          status: dto.status,
+          createdAt: dto.createdAt.slice(0, 10),
+        }))
+      : [];
 
     const options = viewOptions(req, res);
     res.send(
@@ -147,6 +159,7 @@ export const dashboard: RequestHandler = async (req, res, next) => {
           recruiters,
           companies,
         },
+        recent,
         options.csrf,
         options,
       ),
