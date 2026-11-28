@@ -105,7 +105,9 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         Text(
-          'Candidature ${application.id.substring(0, 8)}',
+          application.offerTitle.isNotEmpty
+              ? application.offerTitle
+              : 'Candidature ${application.id.substring(0, 8)}',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 12),
@@ -114,12 +116,10 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           runSpacing: 8,
           children: [
             Chip(label: Text(application.status.label)),
-            Chip(label: Text('Offre ${application.offerId.substring(0, 8)}')),
-            Chip(
-              label: Text(
-                'Entreprise ${application.companyId.substring(0, 8)}',
-              ),
-            ),
+            if (application.companyName.isNotEmpty)
+              Chip(label: Text(application.companyName)),
+            if (application.studentFullName.isNotEmpty)
+              Chip(label: Text('Étudiant ${application.studentFullName}')),
           ],
         ),
         if (state.failure != null) ...[

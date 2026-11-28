@@ -60,6 +60,9 @@ class Application extends Equatable {
     required this.offerId,
     required this.companyId,
     required this.studentId,
+    required this.offerTitle,
+    required this.companyName,
+    required this.studentFullName,
     required this.cvUrl,
     this.cvKey,
     this.coverLetter,
@@ -72,6 +75,9 @@ class Application extends Equatable {
   final String offerId;
   final String companyId;
   final String studentId;
+  final String offerTitle;
+  final String companyName;
+  final String studentFullName;
   final String cvUrl;
   final String? cvKey;
   final String? coverLetter;
@@ -84,6 +90,9 @@ class Application extends Equatable {
     String? offerId,
     String? companyId,
     String? studentId,
+    String? offerTitle,
+    String? companyName,
+    String? studentFullName,
     String? cvUrl,
     String? cvKey,
     String? coverLetter,
@@ -96,6 +105,9 @@ class Application extends Equatable {
       offerId: offerId ?? this.offerId,
       companyId: companyId ?? this.companyId,
       studentId: studentId ?? this.studentId,
+      offerTitle: offerTitle ?? this.offerTitle,
+      companyName: companyName ?? this.companyName,
+      studentFullName: studentFullName ?? this.studentFullName,
       cvUrl: cvUrl ?? this.cvUrl,
       cvKey: cvKey ?? this.cvKey,
       coverLetter: coverLetter ?? this.coverLetter,
@@ -111,6 +123,9 @@ class Application extends Equatable {
     offerId,
     companyId,
     studentId,
+    offerTitle,
+    companyName,
+    studentFullName,
     cvUrl,
     cvKey,
     coverLetter,

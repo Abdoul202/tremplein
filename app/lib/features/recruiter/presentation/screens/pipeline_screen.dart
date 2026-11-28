@@ -122,8 +122,16 @@ class _PipelineScreenState extends State<PipelineScreen> {
   Widget _applicationCard(BuildContext context, Application application) {
     return Card(
       child: ListTile(
-        title: Text('Candidature ${application.id.substring(0, 8)}'),
-        subtitle: Text('Étudiant ${application.studentId.substring(0, 8)}'),
+        title: Text(
+          application.offerTitle.isNotEmpty
+              ? application.offerTitle
+              : 'Candidature ${application.id.substring(0, 8)}',
+        ),
+        subtitle: Text(
+          application.studentFullName.isNotEmpty
+              ? 'Étudiant ${application.studentFullName}'
+              : 'Étudiant ${application.studentId.substring(0, 8)}',
+        ),
         trailing: Chip(label: Text(application.status.label)),
         onTap: () => context.go('/applications/${application.id}'),
       ),

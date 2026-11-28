@@ -13,6 +13,8 @@ abstract interface class AuthRepository {
     required String fullName,
     required String email,
     required String password,
+    required AccountType accountType,
+    String? companyName,
   });
 
   Future<Result<void>> logout();

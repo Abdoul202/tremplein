@@ -32,4 +32,15 @@ class AuthFormValidators {
     }
     return null;
   }
+
+  static String? companyName(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.length < 2) {
+      return 'Saisissez le nom de votre entreprise (2 caractères minimum).';
+    }
+    if (text.length > 120) {
+      return 'Le nom de l’entreprise ne doit pas dépasser 120 caractères.';
+    }
+    return null;
+  }
 }

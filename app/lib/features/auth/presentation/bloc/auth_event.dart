@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/entities/auth_user.dart';
+
 sealed class AuthEvent extends Equatable {
   const AuthEvent();
 
@@ -26,14 +28,24 @@ final class AuthRegisterRequested extends AuthEvent {
     required this.fullName,
     required this.email,
     required this.password,
+    this.accountType = AccountType.student,
+    this.companyName,
   });
 
   final String fullName;
   final String email;
   final String password;
+  final AccountType accountType;
+  final String? companyName;
 
   @override
-  List<Object?> get props => [fullName, email, password];
+  List<Object?> get props => [
+    fullName,
+    email,
+    password,
+    accountType,
+    companyName,
+  ];
 }
 
 final class AuthLogoutRequested extends AuthEvent {

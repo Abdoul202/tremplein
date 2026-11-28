@@ -1,5 +1,14 @@
 import 'package:equatable/equatable.dart';
 
+enum AccountType {
+  student,
+  recruiter;
+
+  String get label {
+    return this == AccountType.student ? 'Étudiant' : 'Recruteur';
+  }
+}
+
 enum UserRole {
   student,
   recruiter,

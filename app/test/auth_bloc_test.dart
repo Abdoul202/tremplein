@@ -107,6 +107,7 @@ void main() {
           fullName: 'Camille Dupont',
           email: 'student@interntrack.local',
           password: 'Demo12345!',
+          accountType: AccountType.student,
         ),
       ).thenAnswer(
         (_) async => const FailureResult<AuthUser>(ConflictFailure()),
@@ -125,6 +126,51 @@ void main() {
       const AuthState(
         status: AppAuthStatus.failure,
         failure: ConflictFailure(),
+      ),
+    ],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'registers a recruiter with a company name',
+    build: () {
+      const recruiter = AuthUser(
+        id: 'user-2',
+        email: 'recruiter@interntrack.local',
+        fullName: 'Recruteur Nova',
+        role: UserRole.recruiter,
+        companyId: 'company-9',
+      );
+      when(
+        () => repository.register(
+          fullName: 'Recruteur Nova',
+          email: 'recruiter@interntrack.local',
+          password: 'Demo12345!',
+          accountType: AccountType.recruiter,
+          companyName: 'Nova Studio',
+        ),
+      ).thenAnswer((_) async => Success<AuthUser>(recruiter));
+      return AuthBloc(authRepository: repository);
+    },
+    act: (bloc) => bloc.add(
+      const AuthRegisterRequested(
+        fullName: 'Recruteur Nova',
+        email: 'recruiter@interntrack.local',
+        password: 'Demo12345!',
+        accountType: AccountType.recruiter,
+        companyName: 'Nova Studio',
+      ),
+    ),
+    expect: () => [
+      const AuthState(status: AppAuthStatus.loading),
+      const AuthState(
+        status: AppAuthStatus.authenticated,
+        user: AuthUser(
+          id: 'user-2',
+          email: 'recruiter@interntrack.local',
+          fullName: 'Recruteur Nova',
+          role: UserRole.recruiter,
+          companyId: 'company-9',
+        ),
       ),
     ],
   );

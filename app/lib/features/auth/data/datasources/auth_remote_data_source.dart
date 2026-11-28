@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../domain/entities/auth_user.dart';
 import '../models/auth_user_model.dart';
 
 class AuthRemoteDataSource {
@@ -16,6 +17,8 @@ class AuthRemoteDataSource {
     required String fullName,
     required String email,
     required String password,
+    required AccountType accountType,
+    String? companyName,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       _registerPath,
@@ -23,6 +26,9 @@ class AuthRemoteDataSource {
         'fullName': fullName,
         'email': email,
         'password': password,
+        'accountType': accountType.name,
+        if (companyName != null && companyName.isNotEmpty)
+          'companyName': companyName,
       },
     );
     return AuthSessionModel.fromJson(

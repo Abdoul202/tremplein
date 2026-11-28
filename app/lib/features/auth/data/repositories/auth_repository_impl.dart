@@ -6,6 +6,8 @@ import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 
+export '../../domain/entities/auth_user.dart' show AccountType;
+
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({
     required AuthRemoteDataSource remoteDataSource,
@@ -60,12 +62,16 @@ class AuthRepositoryImpl implements AuthRepository {
     required String fullName,
     required String email,
     required String password,
+    required AccountType accountType,
+    String? companyName,
   }) async {
     try {
       final session = await _remote.register(
         fullName: fullName,
         email: email,
         password: password,
+        accountType: accountType,
+        companyName: companyName,
       );
       await _tokens.saveTokens(
         accessToken: session.accessToken,

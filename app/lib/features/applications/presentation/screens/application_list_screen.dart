@@ -125,8 +125,16 @@ class _ApplicationListScreenState extends State<ApplicationListScreen> {
   Widget _applicationCard(BuildContext context, Application application) {
     return Card(
       child: ListTile(
-        title: Text('Candidature ${application.id.substring(0, 8)}'),
-        subtitle: Text('Entreprise ${application.companyId.substring(0, 8)}'),
+        title: Text(
+          application.offerTitle.isNotEmpty
+              ? application.offerTitle
+              : 'Candidature ${application.id.substring(0, 8)}',
+        ),
+        subtitle: Text(
+          application.companyName.isNotEmpty
+              ? application.companyName
+              : 'Entreprise ${application.companyId.substring(0, 8)}',
+        ),
         trailing: Chip(label: Text(application.status.label)),
         onTap: () => context.go('/applications/${application.id}'),
       ),

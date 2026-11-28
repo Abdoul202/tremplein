@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../domain/entities/auth_user.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -20,12 +21,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _companyNameController = TextEditingController();
+  AccountType _accountType = AccountType.student;
 
   @override
   void dispose() {
     _fullNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _companyNameController.dispose();
     super.dispose();
   }
 
@@ -38,6 +42,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         fullName: _fullNameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
+        accountType: _accountType,
+        companyName: _accountType == AccountType.recruiter
+            ? _companyNameController.text.trim()
+            : null,
       ),
     );
   }
@@ -73,12 +81,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Créer un compte étudiant',
+                          'Créer un compte',
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         const SizedBox(height: 8),
-                        const Text('Trouvez votre prochain stage.'),
-                        const SizedBox(height: 32),
+                        const Text(
+                          'Trouvez votre prochain stage ou recrutez vos stagiaires.',
+                        ),
+                        const SizedBox(height: 20),
+                        SegmentedButton<AccountType>(
+                          segments: const [
+                            ButtonSegment<AccountType>(
+                              value: AccountType.student,
+                              icon: Icon(Icons.school_outlined),
+                              label: Text('Étudiant'),
+                            ),
+                            ButtonSegment<AccountType>(
+                              value: AccountType.recruiter,
+                              icon: Icon(Icons.business_outlined),
+                              label: Text('Recruteur'),
+                            ),
+                          ],
+                          selected: <AccountType>{_accountType},
+                          onSelectionChanged: (selection) {
+                            setState(() => _accountType = selection.first);
+                          },
+                        ),
+                        const SizedBox(height: 20),
                         TextFormField(
                           controller: _fullNameController,
                           textInputAction: TextInputAction.next,
@@ -109,8 +138,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: true,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _submit(),
+                          textInputAction: _accountType == AccountType.recruiter
+                              ? TextInputAction.next
+                              : TextInputAction.done,
                           autofillHints: const [AutofillHints.newPassword],
                           decoration: const InputDecoration(
                             labelText: 'Mot de passe',
@@ -123,13 +153,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 registration: true,
                               ),
                         ),
+                        if (_accountType == AccountType.recruiter) ...[
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _companyNameController,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _submit(),
+                            decoration: const InputDecoration(
+                              labelText: 'Nom de votre entreprise',
+                              helperText:
+                                  'Une entreprise sera créée avec ce nom. Il doit être unique.',
+                              prefixIcon: Icon(Icons.business_outlined),
+                            ),
+                            validator: (value) =>
+                                fieldErrors['companyName'] ??
+                                AuthFormValidators.companyName(value),
+                          ),
+                        ],
                         const SizedBox(height: 24),
                         if (isLoading)
                           const Center(child: CircularProgressIndicator())
                         else
                           FilledButton(
                             onPressed: _submit,
-                            child: const Text('Créer le compte'),
+                            child: _accountType == AccountType.recruiter
+                                ? const Text('Créer le compte recruteur')
+                                : const Text('Créer le compte'),
                           ),
                         const SizedBox(height: 16),
                         TextButton(
