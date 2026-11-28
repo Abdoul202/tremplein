@@ -30,6 +30,7 @@ import '../../features/offers/presentation/screens/offer_detail_screen.dart';
 import '../../features/offers/presentation/screens/offer_form_screen.dart';
 import '../../features/offers/presentation/screens/offer_list_screen.dart';
 import '../../features/recruiter/presentation/bloc/pipeline_bloc.dart';
+import '../../features/recruiter/presentation/bloc/pipeline_board_bloc.dart';
 import '../../features/recruiter/presentation/cubit/interview_cubit.dart';
 import '../../features/recruiter/presentation/screens/pipeline_screen.dart';
 import '../../features/upload/presentation/cubit/cv_upload_cubit.dart';
@@ -136,9 +137,16 @@ class AppRouter {
             ),
             GoRoute(
               path: '/recruiter',
-              builder: (context, state) => BlocProvider<PipelineBloc>(
-                create: (_) =>
-                    getIt<PipelineBloc>()..add(const PipelineStarted()),
+              builder: (context, state) => MultiBlocProvider(
+                providers: [
+                  BlocProvider<PipelineBloc>(
+                    create: (_) =>
+                        getIt<PipelineBloc>()..add(const PipelineStarted()),
+                  ),
+                  BlocProvider<PipelineBoardBloc>(
+                    create: (_) => getIt<PipelineBoardBloc>(),
+                  ),
+                ],
                 child: const PipelineScreen(),
               ),
             ),

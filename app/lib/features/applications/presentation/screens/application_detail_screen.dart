@@ -120,7 +120,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            Chip(label: Text(application.status.label)),
+            StatusChip(label: application.status.label),
             if (application.companyName.isNotEmpty)
               Chip(label: Text(application.companyName)),
             if (application.studentFullName.isNotEmpty)

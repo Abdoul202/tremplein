@@ -34,6 +34,9 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3000/api/v1
 - **Filtres d'offres** : panneau de filtres au-dessus de la liste — domaine, ville et durée (`GET /offers` avec `field`, `city`, `durationMonths`), combiné à la recherche textuelle débouncée et au cache par clé de filtres.
 - **Consultation du CV** : la ligne CV du détail d'une candidature est cliquable quand la candidature porte un `cvKey` ; l'app télécharge le PDF authentifié (`GET /uploads/cv/:key`) dans le cache de l'application et l'ouvre avec `open_filex`.
 - **Noms réels** : les listes affichent le titre de l'offre, l'entreprise et le nom de l'étudiant (champs dénormalisés par l'API), plus d'identifiants bruts.
+- **Pipeline en colonnes** : le recruteur bascule entre vue liste et vue kanban (« Colonnes ») regroupant les candidatures par statut, avec compteurs et bannière si l'affichage est tronqué à 50.
+- **Thème sombre** : Material 3 suit le réglage système (`themeMode: system`).
+- **Accessibilité** : chips de statut munies d'un `Semantics` explicite (« Statut : … ») pour les lecteurs d'écran ; verbes d'action sur les transitions ; sélecteurs de date natifs.
 
 - Upload de CV étudiant : sélection d’un PDF de 5 Mo maximum, signature via `POST /uploads/cv/sign`, `PUT` octets bruts avec `Content-Type: application/pdf` sur l’URL signée, puis transmission de `cvKey` à `POST /applications`.
 - L’URL signée est utilisée telle quelle, y compris `expires` et `signature` dans la query string ; le `http.Client` brut évite toute réécriture par Dio.

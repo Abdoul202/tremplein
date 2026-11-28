@@ -110,7 +110,10 @@ class _MyOffersScreenState extends State<MyOffersScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Chip(label: Text(offer.status.label)),
+            StatusChip(
+              label: offer.status.label,
+              semanticLabel: 'Statut de l’offre : ${offer.status.label}',
+            ),
             if (canClose) ...[
               const SizedBox(width: 8),
               OutlinedButton(

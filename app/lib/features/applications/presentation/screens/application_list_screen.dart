@@ -135,7 +135,7 @@ class _ApplicationListScreenState extends State<ApplicationListScreen> {
               ? application.companyName
               : 'Entreprise ${application.companyId.substring(0, 8)}',
         ),
-        trailing: Chip(label: Text(application.status.label)),
+        trailing: StatusChip(label: application.status.label),
         onTap: () => context.go('/applications/${application.id}'),
       ),
     );

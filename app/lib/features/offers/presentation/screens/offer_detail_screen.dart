@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/ui/state_widgets.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/offer.dart';
@@ -72,6 +73,7 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
                 role == UserRole.student &&
                 (offer.status == OfferStatus.published ||
                     offer.status == OfferStatus.validated);
+            final isClosedForStudent = role == UserRole.student && !canApply;
             return Scaffold(
               appBar: AppBar(title: Text(offer.title)),
               body: ListView(
@@ -88,7 +90,11 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
                       Chip(label: Text(offer.city)),
                       Chip(label: Text('${offer.durationMonths} mois')),
                       Chip(label: Text(offer.field)),
-                      Chip(label: Text(offer.status.label)),
+                      StatusChip(
+                        label: offer.status.label,
+                        semanticLabel:
+                            'Statut de l’offre : ${offer.status.label}',
+                      ),
                     ],
                   ),
                   if (canApply) ...[
@@ -98,6 +104,21 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
                           context.go('/applications/apply/${offer.id}'),
                       icon: const Icon(Icons.upload_file_outlined),
                       label: const Text('Postuler avec mon CV'),
+                    ),
+                  ],
+                  if (isClosedForStudent) ...[
+                    const SizedBox(height: 24),
+                    Card(
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.info_outline,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        title: const Text('Candidatures fermées'),
+                        subtitle: const Text(
+                          'Cette offre n’accepte plus de nouvelles candidatures.',
+                        ),
+                      ),
                     ),
                   ],
                   const SizedBox(height: 24),

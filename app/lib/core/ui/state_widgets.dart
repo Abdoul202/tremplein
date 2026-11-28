@@ -100,3 +100,19 @@ class CardSkeletonList extends StatelessWidget {
     );
   }
 }
+
+/// Status chip with an explicit semantics label for screen readers.
+class StatusChip extends StatelessWidget {
+  const StatusChip({super.key, required this.label, this.semanticLabel});
+
+  final String label;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticLabel ?? 'Statut : $label',
+      child: Chip(label: Text(label)),
+    );
+  }
+}

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/ui/state_widgets.dart';
+
 import '../../domain/entities/offer.dart';
 import '../../domain/entities/offer_filters.dart';
 import '../bloc/offer_list_bloc.dart';
@@ -227,7 +229,7 @@ class _OfferListScreenState extends State<OfferListScreen> {
         if (state.offers.isNotEmpty) {
           return _offerList(context, state.offers);
         }
-        return const _OfferSkeletonList();
+        return const CardSkeletonList();
       case OfferListStatus.empty:
         return _EmptyOffers(onRetry: _retry);
       case OfferListStatus.error:
@@ -264,57 +266,17 @@ class _OfferListScreenState extends State<OfferListScreen> {
           return Card(
             child: ListTile(
               title: Text(offer.title),
-              subtitle: Text('${offer.companyName} · ${offer.city}'),
-              trailing: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('${offer.durationMonths} mois'),
-                  const SizedBox(height: 4),
-                  Text(
-                    offer.status.label,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+              subtitle: Text(
+                '${offer.companyName} · ${offer.city} · ${offer.durationMonths} mois',
+              ),
+              trailing: StatusChip(
+                label: offer.status.label,
+                semanticLabel: 'Statut de l’offre : ${offer.status.label}',
               ),
               onTap: () => _openOffer(offer),
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _OfferSkeletonList extends StatelessWidget {
-  const _OfferSkeletonList();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: 5,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, index) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                height: 16,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              ),
-              const SizedBox(height: 12),
-              Container(
-                width: MediaQuery.sizeOf(context).width * 0.55,
-                height: 12,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

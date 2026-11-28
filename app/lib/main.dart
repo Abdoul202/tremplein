@@ -37,6 +37,8 @@ class InternTrackApp extends StatelessWidget {
       title: AppTheme.appTitle,
       locale: AppTheme.locale,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
       routerConfig: router,
     );
