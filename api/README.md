@@ -111,13 +111,12 @@ docker compose logs -f api
 Fill in `DOMAIN`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` and `UPLOAD_SIGNING_SECRET` in the root `.env`. Compose runs MongoDB, the API and Caddy; the API uses `.env`, forces `NODE_ENV=production` and its MongoDB URI to the internal `mongo` service, and persists CV files in the `uploads` volume. Caddy terminates HTTPS for `{$DOMAIN}`, adds security headers and proxies `/api/v1` to `api:3000`. The container healthcheck calls `/api/v1/health`.
 
 `requests.http` contains ready-to-run example requests with placeholders for tokens and signed upload URLs.
-
 ## Test accounts
-
-Created by `npm run seed`: one company, 8 offers, 6 applications and 2 interviews. Password for all three accounts: `Demo1234!`.
-
 | Email | Role |
 | --- | --- |
 | `student@interntrack.test` | student |
 | `recruiter@interntrack.test` | recruiter (linked to Tremplin Demo) |
 | `coordinator@interntrack.test` | coordinator |
+
+
+
