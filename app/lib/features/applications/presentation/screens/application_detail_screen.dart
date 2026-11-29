@@ -288,7 +288,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              interview.scheduledAt.toLocal().toString(),
+              _formatDateTime(interview.scheduledAt),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
@@ -343,6 +343,28 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
         ),
       ),
     );
+  }
+
+  static const List<String> _months = <String>[
+    'janv.',
+    'févr.',
+    'mars',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sept.',
+    'oct.',
+    'nov.',
+    'déc.',
+  ];
+
+  static String _formatDateTime(DateTime value) {
+    final local = value.toLocal();
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${local.day} ${_months[local.month - 1]} ${local.year} à $hour:$minute';
   }
 
   void _updateInterview(
