@@ -267,7 +267,7 @@ class _OfferListScreenState extends State<OfferListScreen> {
             child: ListTile(
               title: Text(offer.title),
               subtitle: Text(
-                '${offer.companyName} · ${offer.city} · ${offer.durationMonths} mois',
+                '${offer.companyName} · ${offer.field} · ${offer.city} · ${offer.durationMonths} mois',
               ),
               trailing: StatusChip(
                 label: offer.status.label,
