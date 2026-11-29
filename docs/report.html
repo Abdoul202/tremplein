@@ -37,10 +37,10 @@ code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f
 <p><b>Acteurs.</b> <b>Student</b> : recherche, détail, dépôt du CV, suivi du statut, confirmation ou refus d’un entretien. <b>Recruiter</b> : publication d’offres pour sa <code>companyId</code>, pipeline filtrable, transitions de statut, proposition et annulation d’entretiens. <b>Coordinator</b> : validation d’offres, lecture des candidatures en participant et agrégation MongoDB des placements.</p>
 
 <table class="shots"><tr>
-<td><img src="screenshots/01-offers.png" alt="Liste des offres" /><p class="cap">Écran 1 — Liste des offres : recherche textuelle, cartes, durée et statut. Maquette à remplacer.</p></td>
-<td><img src="screenshots/02-offer-detail.png" alt="Détail d’une offre" /><p class="cap">Écran 2 — Détail d’une offre : entreprise, chips et description. Maquette à remplacer.</p></td>
+<td><img src="captures/03_offres.png" alt="Liste des offres" /><p class="cap">Écran 1 — Liste des offres (APK réel contre l'API de production) : recherche débouncée, panneau de filtres domaine/ville/durée, statut par carte.</p></td>
+<td><img src="captures/08_offre_detail.png" alt="Détail d’une offre" /><p class="cap">Écran 2 — Détail d’une offre : entreprise, chips et description ; bouton « Postuler avec mon CV » pour l’étudiant.</p></td>
 </tr></table>
-<p class="note">Les images sont des maquettes générées depuis les écrans implémentés ; voir <code>docs/screenshots/README.md</code>. Les filtres <code>field</code>, <code>city</code>, <code>status</code> et le tri existent dans l’API, mais l’application mobile ne expose pour l’instant qu’une recherche textuelle débouncée.</p>
+<p class="note">Les captures proviennent de l’APK release (<code>v1.0.0</code>) installé sur un téléphone Android, connecté à l’API de production (<code>tremplein-one.vercel.app</code>, Atlas). Les filtres <code>field</code>, <code>city</code>, <code>durationMonths</code> et le tri sont exposés dans l’UI ; la recherche textuelle est débouncée de 350 ms. Dossier complet : <code>captures/</code>.</p>
 
 <p class="pb">&nbsp;</p>
 
@@ -48,12 +48,16 @@ code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f
 <p>Le parcours étudiant est : connexion → recherche → détail → dépôt d’un PDF signé → candidature → suivi du statut → réponse à une invitation d’entretien. Le parcours recruteur est : connexion → pipeline filtré → détail d’une candidature → changement de statut optimiste → proposition d’entretien. Le coordinateur ouvre directement la vue « Placements » depuis la navigation.</p>
 
 <table class="shots"><tr>
-<td><img src="screenshots/03-applications-optimistic.png" alt="Candidatures avec statut optimiste" /><p class="cap">Écran 3 — Candidatures : filtre par statut et mise à jour optimiste avec rollback.</p></td>
-<td><img src="screenshots/04-recruiter-pipeline.png" alt="Pipeline recruteur" /><p class="cap">Écran 4 — Pipeline recruteur : seules les candidatures de la compagnie du token sont listées.</p></td>
+<td><img src="captures/05_candidatures.png" alt="Candidatures de l’étudiant" /><p class="cap">Écran 3 — Candidatures de l’étudiant : filtre par statut et pagination ; la mise à jour optimiste avec rollback est sur l’écran de détail.</p></td>
+<td><img src="captures/12_pipeline_liste.png" alt="Pipeline recruteur" /><p class="cap">Écran 4 — Pipeline recruteur : bascule Liste/Colonnes, accès « Mes offres », seules les candidatures de la compagnie du token sont listées avec le nom de l’étudiant.</p></td>
+</tr>
+<tr>
+<td><img src="captures/13_pipeline_colonnes.png" alt="Pipeline en colonnes" /><p class="cap">Écran 4bis — Pipeline en colonnes (kanban) : regroupement par statut avec compteurs, troncature signalée au-delà de 50.</p></td>
+<td><img src="captures/21_placements.png" alt="Placements du coordinateur" /><p class="cap">Écran 4ter — Placements du coordinateur : agrégation MongoDB en barres proportionnelles, filtre par statut.</p></td>
 </tr></table>
 
 <p>Chaque écran de données distingue quatre états : chargement (squelettes), vide (illustration + action), erreur avec « Réessayer » et contenu (<code>core/ui/state_widgets.dart</code>). Les listes sont paginées et les erreurs 422 sont affichées à côté du champ concerné, notamment <code>cvUrl</code>, <code>cvKey</code> et <code>coverLetter</code>. Le cache-then-network des offres affiche un bandeau « Données disponibles hors ligne » lorsque le réseau échute après une lecture du cache.</p>
-<p><b>Périmètre M4 livré.</b> Auth et refresh concurrencé, offres en cache, candidatures, entretiens, pipeline recruteur, agrégation coordinateur, upload signé, CI et documentation. <b>Hors périmètre.</b> Notifications push, temps réel, paiement, i18n complète, édition de candidature après dépôt et captures réelles sur téléphone.</p>
+<p><b>Périmètre M4 livré.</b> Auth et refresh concurrencé, offres en cache, candidatures, entretiens, pipeline recruteur, agrégation coordinateur, upload signé, CI et documentation. <b>Hors périmètre.</b> Notifications push, temps réel, paiement, i18n complète et édition de candidature après dépôt.</p>
 
 <p class="pb">&nbsp;</p>
 
@@ -154,7 +158,7 @@ code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f
 <p><b>API.</b> Vitest + Supertest + <code>mongodb-memory-server</code>, 28 tests d’intégration répartis en 8 fichiers : auth (6), companies/offers (8), applications (5), applications complémentaires (4), interviews (3), coordinator (2), uploads (4). Chaque suite démarre une base MongoDB en mémoire et la vide après chaque test. Les tests couvrent les statuts HTTP, le format d’erreur, la pagination, les filtres, la recherche, les transitions, l’unicité de la candidature, les règles de rôle et d’objet, la rotation des refresh tokens, l’agrégation et tout le flux de signature/upload/téléchargement du CV (signature forgée, expiration, MIME, taille, réutilisation, propriété du fichier).</p>
 <p><b>Application.</b> <code>flutter test</code> avec <code>bloc_test</code> et <code>mocktail</code> : 38 <code>blocTest</code> pour les dix blocs/cubits contenant de la logique et 11 tests unitaires pour les repositories, la source de données d’upload et <code>RouteAccess</code>. Les repositories sont mockés : aucun test ne dépend d’un téléphone, d’un serveur réel ou d’une horloge non contrôlée. Les chemins succès et échec sont testés, y compris le debounce, le rollback optimiste, le refresh concurrent et les erreurs 403/413/415/422 de l’upload.</p>
 <p><b>CI.</b> <code>.github/workflows/ci.yml</code> exécute sur chaque PR : <code>npm ci</code>, <code>npm run typecheck</code>, <code>npm test</code>, <code>npm run build</code> pour l’API ; <code>flutter pub get</code>, <code>dart format --set-exit-if-changed lib test</code>, <code>flutter analyze</code>, <code>flutter test</code> pour l’app.</p>
-<p><b>Non testé, et pourquoi.</b> Pas de tests de widgets ni de tests end-to-end sur appareil : le projet book les classe en bonus et l’environnement de préparation ne disposait pas d’un téléphone avec l’APK. Les tests d’upload utilisent un serveur local en mémoire, pas Atlas ni un stockage objet réel : les accès cloud et les secrets ne peuvent pas être reproduits en CI. La concurrence sur les candidatures est couverte par l’index unique et un test de doublon séquentiel, pas par un test de 100 requêtes simultanées. Le fallback <code>cvUrl</code>, le rendu réel des maquettes et la performance réseau sur mobile restent à valider manuellement lors de la soutenance.</p>
+<p><b>Non testé, et pourquoi.</b> Pas de tests de widgets ni de tests end-to-end sur appareil : le projet book les classe en bonus ; les captures du §1 proviennent de l’APK release installé sur un téléphone Android contre l’API de production, mais les tests automatisés restent au niveau blocs et repositories. Les tests d’upload utilisent un serveur local en mémoire, pas Atlas ni un stockage objet réel : les accès cloud et les secrets ne peuvent pas être reproduits en CI. La concurrence sur les candidatures est couverte par l’index unique et un test de doublon séquentiel, pas par un test de 100 requêtes simultanées. Le fallback <code>cvUrl</code> et la performance réseau sur mobile restent à valider manuellement lors de la soutenance.</p>
 
 <p class="pb">&nbsp;</p>
 
@@ -162,8 +166,8 @@ code { font-family: "Liberation Mono", monospace; font-size: 8pt; background: #f
 <h3>6.1 Design</h3>
 <p>L’étudiant sélectionne un PDF ≤ 5 Mo. Le mobile appelle <code>POST /uploads/cv/sign</code> avec <code>fileName</code>, <code>contentType: application/pdf</code> et <code>size</code>. L’API crée une clé <code>&lt;userId&gt;/&lt;uuid&gt;.pdf</code>, calcule une expiration à 15 minutes et un HMAC-SHA256 sur <code>key:expires:contentType</code>, enregistre une métadonnée <code>uploads</code> en statut <code>pending</code>, puis renvoie l’URL signée.</p>
 <p>Le mobile <code>PUT</code> les octets bruts sur cette URL avec un <code>http.Client</code> et un <code>StreamedRequest</code> par blocs de 64 Ko, ce qui fournit une progression réelle. L’API vérifie le <code>Content-Type</code>, la taille, l’expiration et la signature en <code>timingSafeEqual</code>, puis réclame l’upload avec <code>findOneAndUpdate({ key, status: 'pending' })</code> avant d’écrire le fichier sous <code>UPLOAD_DIR</code>. La candidature envoie ensuite <code>cvKey</code> au lieu de <code>cvUrl</code> ; l’API vérifie que l’upload est <code>completed</code>, au bon MIME et possédé par l’étudiant. Le téléchargement est protégé par les règles d’objet décrites en 3.2.</p>
-<img src="screenshots/05-cv-upload.png" alt="Formulaire d’upload" style="width: 4.2cm; display: block; margin: 5pt auto;" />
-<p class="cap" style="text-align:center;">Écran 5 — états du Cube : sélection, signature, progression, succès, erreur.</p>
+<img src="captures/10_postuler.png" alt="Dépôt de candidature avec upload signé" style="width: 4.2cm; display: block; margin: 5pt auto;" />
+<p class="cap" style="text-align:center;">Écran 5 — Dépôt de candidature (téléphone réel) : panneau CV PDF 5 Mo avec signature, progression du PUT, succès/erreur, erreurs 422 sous les champs.</p>
 
 <h3>6.2 Difficultés rencontrées</h3>
 <ul>
