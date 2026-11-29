@@ -76,134 +76,137 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 padding: const EdgeInsets.all(24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Créer un compte',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Trouvez votre prochain stage ou recrutez vos stagiaires.',
-                        ),
-                        const SizedBox(height: 20),
-                        SegmentedButton<AccountType>(
-                          segments: const [
-                            ButtonSegment<AccountType>(
-                              value: AccountType.student,
-                              icon: Icon(Icons.school_outlined),
-                              label: Text('Étudiant'),
-                            ),
-                            ButtonSegment<AccountType>(
-                              value: AccountType.recruiter,
-                              icon: Icon(Icons.business_outlined),
-                              label: Text('Recruteur'),
-                            ),
-                          ],
-                          selected: <AccountType>{_accountType},
-                          onSelectionChanged: (selection) {
-                            setState(() => _accountType = selection.first);
-                          },
-                        ),
-                        const SizedBox(height: 20),
-                        TextFormField(
-                          controller: _fullNameController,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.name],
-                          decoration: const InputDecoration(
-                            labelText: 'Nom complet',
-                            prefixIcon: Icon(Icons.person_outline),
+                  child: AutofillGroup(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Créer un compte',
+                            style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          validator: (value) =>
-                              fieldErrors['fullName'] ??
-                              AuthFormValidators.fullName(value),
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(
-                            labelText: 'Adresse e-mail',
-                            prefixIcon: Icon(Icons.email_outlined),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Trouvez votre prochain stage ou recrutez vos stagiaires.',
                           ),
-                          validator: (value) =>
-                              fieldErrors['email'] ??
-                              AuthFormValidators.email(value),
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscurePassword,
-                          textInputAction: _accountType == AccountType.recruiter
-                              ? TextInputAction.next
-                              : TextInputAction.done,
-                          autofillHints: const [AutofillHints.newPassword],
-                          decoration: InputDecoration(
-                            labelText: 'Mot de passe',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
+                          const SizedBox(height: 20),
+                          SegmentedButton<AccountType>(
+                            segments: const [
+                              ButtonSegment<AccountType>(
+                                value: AccountType.student,
+                                icon: Icon(Icons.school_outlined),
+                                label: Text('Étudiant'),
                               ),
-                              tooltip: _obscurePassword
-                                  ? 'Afficher le mot de passe'
-                                  : 'Masquer le mot de passe',
-                              onPressed: () {
-                                setState(() {
-                                  _obscurePassword = !_obscurePassword;
-                                });
-                              },
-                            ),
-                          ),
-                          validator: (value) =>
-                              fieldErrors['password'] ??
-                              AuthFormValidators.password(
-                                value,
-                                registration: true,
+                              ButtonSegment<AccountType>(
+                                value: AccountType.recruiter,
+                                icon: Icon(Icons.business_outlined),
+                                label: Text('Recruteur'),
                               ),
-                        ),
-                        if (_accountType == AccountType.recruiter) ...[
-                          const SizedBox(height: 16),
+                            ],
+                            selected: <AccountType>{_accountType},
+                            onSelectionChanged: (selection) {
+                              setState(() => _accountType = selection.first);
+                            },
+                          ),
+                          const SizedBox(height: 20),
                           TextFormField(
-                            controller: _companyNameController,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _submit(),
+                            controller: _fullNameController,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.name],
                             decoration: const InputDecoration(
-                              labelText: 'Nom de votre entreprise',
-                              helperText:
-                                  'Une entreprise sera créée avec ce nom. Il doit être unique.',
-                              prefixIcon: Icon(Icons.business_outlined),
+                              labelText: 'Nom complet',
+                              prefixIcon: Icon(Icons.person_outline),
                             ),
                             validator: (value) =>
-                                fieldErrors['companyName'] ??
-                                AuthFormValidators.companyName(value),
+                                fieldErrors['fullName'] ??
+                                AuthFormValidators.fullName(value),
+                          ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.email],
+                            decoration: const InputDecoration(
+                              labelText: 'Adresse e-mail',
+                              prefixIcon: Icon(Icons.email_outlined),
+                            ),
+                            validator: (value) =>
+                                fieldErrors['email'] ??
+                                AuthFormValidators.email(value),
+                          ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            textInputAction:
+                                _accountType == AccountType.recruiter
+                                ? TextInputAction.next
+                                : TextInputAction.done,
+                            autofillHints: const [AutofillHints.newPassword],
+                            decoration: InputDecoration(
+                              labelText: 'Mot de passe',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                                tooltip: _obscurePassword
+                                    ? 'Afficher le mot de passe'
+                                    : 'Masquer le mot de passe',
+                                onPressed: () {
+                                  setState(() {
+                                    _obscurePassword = !_obscurePassword;
+                                  });
+                                },
+                              ),
+                            ),
+                            validator: (value) =>
+                                fieldErrors['password'] ??
+                                AuthFormValidators.password(
+                                  value,
+                                  registration: true,
+                                ),
+                          ),
+                          if (_accountType == AccountType.recruiter) ...[
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              controller: _companyNameController,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _submit(),
+                              decoration: const InputDecoration(
+                                labelText: 'Nom de votre entreprise',
+                                helperText:
+                                    'Une entreprise sera créée avec ce nom. Il doit être unique.',
+                                prefixIcon: Icon(Icons.business_outlined),
+                              ),
+                              validator: (value) =>
+                                  fieldErrors['companyName'] ??
+                                  AuthFormValidators.companyName(value),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          if (isLoading)
+                            const Center(child: CircularProgressIndicator())
+                          else
+                            FilledButton(
+                              onPressed: _submit,
+                              child: _accountType == AccountType.recruiter
+                                  ? const Text('Créer le compte recruteur')
+                                  : const Text('Créer le compte'),
+                            ),
+                          const SizedBox(height: 16),
+                          TextButton(
+                            onPressed: isLoading
+                                ? null
+                                : () => context.go('/login'),
+                            child: const Text('Déjà inscrit ? Connectez-vous'),
                           ),
                         ],
-                        const SizedBox(height: 24),
-                        if (isLoading)
-                          const Center(child: CircularProgressIndicator())
-                        else
-                          FilledButton(
-                            onPressed: _submit,
-                            child: _accountType == AccountType.recruiter
-                                ? const Text('Créer le compte recruteur')
-                                : const Text('Créer le compte'),
-                          ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: isLoading
-                              ? null
-                              : () => context.go('/login'),
-                          child: const Text('Déjà inscrit ? Connectez-vous'),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

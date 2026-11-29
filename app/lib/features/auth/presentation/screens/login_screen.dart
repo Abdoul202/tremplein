@@ -65,80 +65,84 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.all(24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Bienvenue sur Tremplin',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        const Text('Connectez-vous pour consulter les offres.'),
-                        const SizedBox(height: 32),
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(
-                            labelText: 'Adresse e-mail',
-                            prefixIcon: Icon(Icons.email_outlined),
+                  child: AutofillGroup(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Bienvenue sur Tremplin',
+                            style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          validator: (value) =>
-                              fieldErrors['email'] ??
-                              AuthFormValidators.email(value),
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscurePassword,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _submit(),
-                          autofillHints: const [AutofillHints.password],
-                          decoration: InputDecoration(
-                            labelText: 'Mot de passe',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              tooltip: _obscurePassword
-                                  ? 'Afficher le mot de passe'
-                                  : 'Masquer le mot de passe',
-                              onPressed: () {
-                                setState(() {
-                                  _obscurePassword = !_obscurePassword;
-                                });
-                              },
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Connectez-vous pour consulter les offres.',
+                          ),
+                          const SizedBox(height: 32),
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.email],
+                            decoration: const InputDecoration(
+                              labelText: 'Adresse e-mail',
+                              prefixIcon: Icon(Icons.email_outlined),
                             ),
+                            validator: (value) =>
+                                fieldErrors['email'] ??
+                                AuthFormValidators.email(value),
                           ),
-                          validator: (value) =>
-                              fieldErrors['password'] ??
-                              AuthFormValidators.password(
-                                value,
-                                registration: false,
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _submit(),
+                            autofillHints: const [AutofillHints.password],
+                            decoration: InputDecoration(
+                              labelText: 'Mot de passe',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                                tooltip: _obscurePassword
+                                    ? 'Afficher le mot de passe'
+                                    : 'Masquer le mot de passe',
+                                onPressed: () {
+                                  setState(() {
+                                    _obscurePassword = !_obscurePassword;
+                                  });
+                                },
                               ),
-                        ),
-                        const SizedBox(height: 24),
-                        if (isLoading)
-                          const Center(child: CircularProgressIndicator())
-                        else
-                          FilledButton(
-                            onPressed: _submit,
-                            child: const Text('Se connecter'),
+                            ),
+                            validator: (value) =>
+                                fieldErrors['password'] ??
+                                AuthFormValidators.password(
+                                  value,
+                                  registration: false,
+                                ),
                           ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: isLoading
-                              ? null
-                              : () => context.go('/register'),
-                          child: const Text('Pas de compte ? Inscrivez-vous'),
-                        ),
-                      ],
+                          const SizedBox(height: 24),
+                          if (isLoading)
+                            const Center(child: CircularProgressIndicator())
+                          else
+                            FilledButton(
+                              onPressed: _submit,
+                              child: const Text('Se connecter'),
+                            ),
+                          const SizedBox(height: 16),
+                          TextButton(
+                            onPressed: isLoading
+                                ? null
+                                : () => context.go('/register'),
+                            child: const Text('Pas de compte ? Inscrivez-vous'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
