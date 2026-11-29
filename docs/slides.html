@@ -60,9 +60,9 @@ img { border: 0.6pt solid #9aabbd; }
 <ul>
 <li><b>API :</b> auth + refresh rotatif, offres paginées, candidatures, entretiens, coordination, upload signé.</li>
 <li><b>App :</b> navigation par rôle, cache-then-network, recherche débouncée, mise à jour optimiste, progression d’upload.</li>
-<li><b>Outils :</b> Docker Compose + Caddy, seed de démonstration, CI GitHub Actions, documentation de reprise.</li>
+<li><b>Outils &amp; déploiement :</b> Vercel (serverless) + MongoDB Atlas en production, Docker Compose + Caddy en variante VPS, seed de démonstration, CI GitHub Actions.</li>
 </ul>
-<p><b>Hors périmètre :</b> notifications push, temps réel, i18n complète, stockage objet, captures réelles sur téléphone.</p>
+<p><b>Hors périmètre :</b> notifications push, temps réel, i18n complète.</p>
 <p class="tag">Démo prévue : deux rôles en direct ; vidéo de secours ci-jointe.</p>
 <p class="time">~30 s</p>
 </section>
@@ -70,7 +70,7 @@ img { border: 0.6pt solid #9aabbd; }
 
 <section class="slide">
 <h2>3. Architecture système</h2>
-<p>Flutter (feature-first) → HTTPS/Caddy → Express 5 + Zod → MongoDB + stockage de fichiers.</p>
+<p>Flutter (feature-first) → HTTPS/Vercel → Express 5 + Zod → MongoDB Atlas (CV inclus, STORAGE_DRIVER=mongo) + console /admin.</p>
 <img src="architecture-system.png" alt="Architecture système" style="width: 15cm; display: block; margin: 4pt auto;" />
 <p>Les erreurs sont mappées une seule fois en <code>Failure</code> dans l’app ; l’API renvoie toujours <code>{ error: { code, message, details? } }</code>.</p>
 <p class="time">~30 s</p>
@@ -147,8 +147,8 @@ img { border: 0.6pt solid #9aabbd; }
 <li>Un second changement est ignoré pendant la mise à jour ; la pagination utilise <code>droppable()</code>.</li>
 </ol>
 <table class="two"><tr>
-<td><img src="screenshots/03-applications-optimistic.png" alt="Statut optimiste" /><p class="cap">Candidatures — statut optimiste</p></td>
-<td><img src="screenshots/04-recruiter-pipeline.png" alt="Pipeline" /><p class="cap">Pipeline recruteur — filtres</p></td>
+<td><img src="captures/05_candidatures.png" alt="Statut optimiste" /><p class="cap">Candidatures — statut optimiste</p></td>
+<td><img src="captures/12_pipeline_liste.png" alt="Pipeline" /><p class="cap">Pipeline recruteur — filtres</p></td>
 </tr></table>
 <p class="time">~35 s</p>
 </section>
@@ -171,10 +171,10 @@ img { border: 0.6pt solid #9aabbd; }
 <section class="slide">
 <h2>11. Tests et CI</h2>
 <table><tr><th>Couche</th><th>Chiffres</th><th>Ce qui est couvert</th></tr>
-<tr><td>API</td><td>28 tests / 8 fichiers</td><td>Statuts HTTP, filtres, rôles, objets, transitions, refresh, upload signé.</td></tr>
-<tr><td>App</td><td>38 <code>blocTest</code> + 11 tests</td><td>States des blocs, cache, debounce, rollback, refresh concurrent, repositories.</td></tr>
+<tr><td>API</td><td>38 tests / 9 fichiers</td><td>Statuts HTTP, filtres, rôles, objets, transitions, refresh, upload signé, console admin.</td></tr>
+<tr><td>App</td><td>67 tests / 12 blocs-cubits</td><td>States des blocs, cache, debounce, rollback, refresh concurrent, repositories.</td></tr>
 <tr><td>CI</td><td>1 workflow</td><td><code>npm ci/typecheck/test/build</code>, <code>dart format</code>, <code>flutter analyze</code>, <code>flutter test</code>.</td></tr></table>
-<p><b>Non couvert :</b> widget/E2E téléphone, Atlas, stockage objet, montée en charge réelle.</p>
+<p><b>Non couvert :</b> tests widget/E2E automatisés, montée en charge réelle.</p>
 <p class="time">~35 s</p>
 </section>
 <p class="pb">&nbsp;</p>
@@ -188,10 +188,10 @@ img { border: 0.6pt solid #9aabbd; }
 <li><b>Coordinator</b> : vue Placements agrégée.</li>
 </ol>
 <table class="two"><tr>
-<td><img src="screenshots/01-offers.png" alt="Liste des offres" /><p class="cap">Liste des offres</p></td>
-<td><img src="screenshots/06-coordinator-placements.png" alt="Placements" /><p class="cap">Placements coordinateur</p></td>
+<td><img src="captures/03_offres.png" alt="Liste des offres" /><p class="cap">Liste des offres</p></td>
+<td><img src="captures/21_placements.png" alt="Placements" /><p class="cap">Placements coordinateur</p></td>
 </tr></table>
-<p class="note">Les captures ci-dessus sont des maquettes ; <code>demo.mp4</code> est le repli silencieux.</p>
+<p class="note">Les captures proviennent de l’APK sur téléphone réel (dossier <code>captures/</code>) ; <code>demo.mp4</code> reste le repli silencieux.</p>
 <p class="time">~60 s</p>
 </section>
 <p class="pb">&nbsp;</p>
